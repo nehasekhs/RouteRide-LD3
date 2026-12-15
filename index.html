@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#12372a">
+  <title>RouteRide | Bus Reservations</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="site-header">
+  <a class="brand" href="#home">Route<strong>Ride</strong></a>
+  <nav aria-label="Primary navigation">
+    <a href="#home">Home</a><a href="#bus-search">Bus Search</a>
+    <a href="#bookings">My Bookings</a><a href="#about">About</a>
+  </nav>
+  <span id="release-version" class="version">v1.0.0</span>
+</header>
+<main id="main-content">
+  <section id="home" class="hero">
+    <div>
+      <p class="eyebrow">Fictional Indian bus routes</p>
+      <h1>Book Bus Tickets Across Indian Cities</h1>
+      <p>Find buses, choose your seat and book your journey in minutes.</p>
+    </div>
+    <form id="search-form" class="search-panel" novalidate>
+      <label for="origin">Origin</label><select id="origin" required><option value="">Select origin</option></select>
+      <label for="destination">Destination</label><select id="destination" required><option value="">Select destination</option></select>
+      <label for="journey-date">Journey date</label><input id="journey-date" type="date" required>
+      <button id="search-button" type="submit">Search Buses</button>
+      <div id="search-message" class="message" role="alert" aria-live="polite"></div>
+    </form>
+  </section>
+  <section id="bus-search">
+    <div class="section-heading"><h2>Available buses</h2><span id="result-count"></span></div>
+    <div id="bus-results" class="bus-grid"></div>
+  </section>
+  <section id="booking" class="booking-layout">
+    <div><h2>Choose seats</h2><div class="legend"><span class="seat available">Available</span><span class="seat selected">Selected</span><span class="seat booked">Booked</span></div><div id="seat-map" class="seat-map" aria-label="Seat map"></div></div>
+    <form id="passenger-form" novalidate>
+      <h2>Passenger information</h2>
+      <label for="full-name">Full Name</label><input id="full-name" autocomplete="name" required>
+      <label for="age">Age</label><input id="age" type="number" min="1" max="120" required>
+      <label for="gender">Gender</label><select id="gender" required><option value="">Select</option><option>Female</option><option>Male</option><option>Non-binary</option></select>
+      <label for="mobile">Mobile Number</label><input id="mobile" inputmode="numeric" maxlength="10" required>
+      <label for="email">Email (optional)</label><input id="email" type="email">
+      <div id="fare-summary"></div>
+      <div id="booking-message" class="message" role="alert" aria-live="polite"></div>
+      <button id="confirm-booking" type="submit">Confirm Booking</button>
+    </form>
+  </section>
+  <section id="confirmation" aria-live="polite"></section>
+  <section id="bookings"><h2>My Bookings</h2><div id="booking-history"></div></section>
+  <section id="about"><h2>About RouteRide</h2><p>RouteRide is a browser-local educational reservation demonstration. It does not issue real tickets or synchronize shared inventory.</p></section>
+</main>
+<footer><span>RouteRide</span><span>Release v1.0.0 | Demonstration only</span></footer>
+<script src="js/booking.js"></script>
+<script src="js/app.js"></script>
+</body></html>
