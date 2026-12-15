@@ -1,0 +1,26 @@
+groups:
+- name: routeride.availability
+  rules:
+  - alert: RouteRideWebsiteDown
+    expr: probe_success == 0
+    for: 30s
+    labels: { severity: warning }
+    annotations:
+      summary: "RouteRide website probe is failing"
+      description: "A website probe has failed for two consecutive evaluations."
+  - alert: RouteRideHighCPU
+    expr: 100-(avg by(instance)(rate(node_cpu_seconds_total{mode="idle"}[2m]))*100)>80
+    for: 2m
+    labels: { severity: warning }
+  - alert: RouteRideHighMemory
+    expr: (1-node_memory_MemAvailable_bytes/node_memory_MemTotal_bytes)*100>85
+    for: 2m
+    labels: { severity: warning }
+  - alert: RouteRideHighDisk
+    expr: (1-node_filesystem_avail_bytes/node_filesystem_size_bytes)*100>80
+    for: 2m
+    labels: { severity: warning }
+  - alert: RouteRideDeploymentVerificationFailed
+    expr: routeride_deployment_verification_success == 0
+    for: 1m
+    labels: { severity: critical }
