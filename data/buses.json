@@ -1,1 +1,302 @@
-[{"busId":"RR101","operator":"Indian Horizon Travels","busType":"AC Sleeper","origin":"Hyderabad","destination":"Bengaluru","departure":"22:00","arrival":"06:30","fare":950,"availableSeats":18,"seatLayout":["1A","1B","2A","2B","3A","3B","4A","4B","5A","5B","6A","6B"]},{"busId":"RR102","operator":"Deccan Express","busType":"AC Seater","origin":"Hyderabad","destination":"Chennai","departure":"20:30","arrival":"07:15","fare":820,"availableSeats":20,"seatLayout":["1A","1B","1C","2A","2B","2C","3A","3B","3C","4A","4B","4C"]},{"busId":"RR103","operator":"Western Sun Coaches","busType":"Volvo Multi-Axle","origin":"Mumbai","destination":"Pune","departure":"09:15","arrival":"12:45","fare":480,"availableSeats":16,"seatLayout":["1A","1B","1C","2A","2B","2C","3A","3B","3C","4A","4B","4C"]},{"busId":"RR104","operator":"Capital City Link","busType":"Non-AC Seater","origin":"Delhi","destination":"Jaipur","departure":"07:00","arrival":"12:30","fare":390,"availableSeats":24,"seatLayout":["1A","1B","1C","1D","2A","2B","2C","2D","3A","3B","3C","3D"]},{"busId":"RR105","operator":"Blue Ridge Motors","busType":"AC Sleeper","origin":"Chennai","destination":"Coimbatore","departure":"23:15","arrival":"07:00","fare":760,"availableSeats":14,"seatLayout":["1A","1B","2A","2B","3A","3B","4A","4B","5A","5B"]},{"busId":"RR106","operator":"River Valley Travels","busType":"AC Seater","origin":"Kolkata","destination":"Durgapur","departure":"06:45","arrival":"10:15","fare":520,"availableSeats":22,"seatLayout":["1A","1B","1C","1D","2A","2B","2C","2D","3A","3B","3C","3D"]}]
+[
+
+  {
+
+    "id": "BUS001",
+
+    "name": "RouteRide Express",
+
+    "from": "Chennai",
+
+    "to": "Bangalore",
+
+    "departure": "06:00",
+
+    "arrival": "12:30",
+
+    "duration": "6h 30m",
+
+    "type": "AC Sleeper",
+
+    "price": 850,
+
+    "totalSeats": 32,
+
+    "bookedSeats": [3, 7, 12, 18],
+
+    "rating": 4.7,
+
+    "reviewCount": 128,
+
+    "onTimePercent": 96,
+
+    "onTimeGuaranteed": true,
+
+    "boardingPoints": ["Chennai Central", "Egmore", "Koyambedu", "Tambaram", "Chengalpattu", "Vellore", "Krishnagiri", "Hosur", "Electronic City"],
+
+    "dropPoints": ["Chennai Central", "Egmore", "Koyambedu", "Tambaram", "Chengalpattu", "Vellore", "Krishnagiri", "Hosur", "Bangalore Majestic"]
+
+  },
+
+  {
+
+    "id": "BUS002",
+
+    "name": "RouteRide Premium",
+
+    "from": "Chennai",
+
+    "to": "Hyderabad",
+
+    "departure": "20:00",
+
+    "arrival": "07:00",
+
+    "duration": "11h",
+
+    "type": "AC Seater",
+
+    "price": 1200,
+
+    "totalSeats": 32,
+
+    "bookedSeats": [2, 5, 10, 15],
+
+    "rating": 4.5,
+
+    "reviewCount": 96,
+
+    "onTimePercent": 94,
+
+    "onTimeGuaranteed": true,
+
+    "boardingPoints": ["Chennai Central", "Egmore", "CMBT", "Velachery", "Tambaram", "Vellore", "Nellore", "Guntur", "Hyderabad Ameerpet"],
+
+    "dropPoints": ["Chennai Central", "Egmore", "CMBT", "Velachery", "Tambaram", "Vellore", "Nellore", "Guntur", "Hyderabad MGBS"]
+
+  },
+
+  {
+
+    "id": "BUS003",
+
+    "name": "RouteRide Comfort",
+
+    "from": "Chennai",
+
+    "to": "Coimbatore",
+
+    "departure": "07:30",
+
+    "arrival": "15:30",
+
+    "duration": "8h",
+
+    "type": "Non-AC Sleeper",
+
+    "price": 650,
+
+    "totalSeats": 32,
+
+    "bookedSeats": [1, 4, 9],
+
+    "rating": 4.2,
+
+    "reviewCount": 74,
+
+    "onTimePercent": 91,
+
+    "onTimeGuaranteed": true,
+
+    "boardingPoints": ["Chennai Central", "Egmore", "CMBT", "Koyambedu", "Sriperumbudur", "Vellore", "Salem", "Avinashi", "Coimbatore Gandhipuram"],
+
+    "dropPoints": ["Chennai Central", "Egmore", "CMBT", "Koyambedu", "Sriperumbudur", "Vellore", "Salem", "Avinashi", "Coimbatore Ukkadam"]
+
+  },
+
+  {
+
+    "id": "BUS004",
+
+    "name": "RouteRide Superfast",
+
+    "from": "Bangalore",
+
+    "to": "Chennai",
+
+    "departure": "22:00",
+
+    "arrival": "04:30",
+
+    "duration": "6h 30m",
+
+    "type": "AC Sleeper",
+
+    "price": 950,
+
+    "totalSeats": 32,
+
+    "bookedSeats": [6, 11, 16],
+
+    "rating": 4.6,
+
+    "reviewCount": 113,
+
+    "onTimePercent": 95,
+
+    "onTimeGuaranteed": true,
+
+    "boardingPoints": ["Bangalore Majestic", "Silk Board", "Electronic City", "Hosur", "Krishnagiri", "Vellore", "Chengalpattu", "Tambaram", "Chennai Central"],
+
+    "dropPoints": ["Bangalore Majestic", "Silk Board", "Electronic City", "Hosur", "Krishnagiri", "Vellore", "Chengalpattu", "Tambaram", "Chennai CMBT"]
+
+  },
+
+  {
+
+    "id": "BUS005",
+
+    "name": "RouteRide City Connect",
+
+    "from": "Madurai",
+
+    "to": "Chennai",
+
+    "departure": "21:00",
+
+    "arrival": "05:00",
+
+    "duration": "8h",
+
+    "type": "AC Seater",
+
+    "price": 750,
+
+    "totalSeats": 32,
+
+    "bookedSeats": [8, 13, 20],
+
+    "rating": 4.4,
+
+    "reviewCount": 87,
+
+    "onTimePercent": 93,
+
+    "onTimeGuaranteed": true,
+
+    "boardingPoints": ["Madurai Periyar", "Madurai Mattuthavani", "Dindigul", "Tiruchirappalli", "Karur", "Namakkal", "Salem", "Krishnagiri", "Chennai Central"],
+
+    "dropPoints": ["Madurai Periyar", "Madurai Mattuthavani", "Dindigul", "Tiruchirappalli", "Karur", "Namakkal", "Salem", "Koyambedu", "Chennai CMBT"]
+
+  },
+
+  {
+
+    "id": "BUS006",
+
+    "name": "RouteRide Night Rider",
+
+    "from": "Coimbatore",
+
+    "to": "Bangalore",
+
+    "departure": "22:30",
+
+    "arrival": "06:30",
+
+    "duration": "8h",
+
+    "type": "AC Sleeper",
+
+    "price": 900,
+
+    "totalSeats": 32,
+
+    "bookedSeats": [5, 14, 22],
+
+    "rating": 4.8,
+
+    "reviewCount": 142,
+
+    "onTimePercent": 97,
+
+    "onTimeGuaranteed": true,
+
+    "boardingPoints": ["Coimbatore Gandhipuram", "Coimbatore Ukkadam", "Avinashi", "Tiruppur", "Perundurai", "Salem", "Dharmapuri", "Hosur", "Bangalore Electronic City"],
+
+    "dropPoints": ["Coimbatore Gandhipuram", "Coimbatore Ukkadam", "Avinashi", "Tiruppur", "Perundurai", "Salem", "Dharmapuri", "Hosur", "Bangalore Majestic"]
+  },
+  {
+    "id": "BUS007", "name": "RouteRide South Star", "from": "Chennai", "to": "Madurai",
+    "departure": "21:15", "arrival": "05:15", "duration": "8h", "type": "AC Sleeper", "price": 780,
+    "totalSeats": 32, "bookedSeats": [4, 10, 19], "rating": 4.5, "reviewCount": 81,
+    "onTimePercent": 94, "onTimeGuaranteed": true,
+    "boardingPoints": ["Chennai Central", "Egmore", "CMBT", "Tambaram", "Villupuram", "Tiruchirappalli", "Dindigul"],
+    "dropPoints": ["Madurai Periyar", "Madurai Mattuthavani"]
+  },
+  {
+    "id": "BUS008", "name": "RouteRide Mysore Link", "from": "Chennai", "to": "Mysore",
+    "departure": "20:45", "arrival": "06:45", "duration": "10h", "type": "AC Seater", "price": 990,
+    "totalSeats": 32, "bookedSeats": [2, 9, 17], "rating": 4.3, "reviewCount": 67,
+    "onTimePercent": 92, "onTimeGuaranteed": false,
+    "boardingPoints": ["Chennai Central", "Koyambedu", "Vellore", "Bangalore Satellite Bus Stand"],
+    "dropPoints": ["Mysore Suburban Bus Stand", "Mysore Ring Road"]
+  },
+  {
+    "id": "BUS009", "name": "RouteRide Deccan Connect", "from": "Bangalore", "to": "Hyderabad",
+    "departure": "19:30", "arrival": "06:30", "duration": "11h", "type": "AC Sleeper", "price": 1100,
+    "totalSeats": 32, "bookedSeats": [1, 8, 21], "rating": 4.6, "reviewCount": 102,
+    "onTimePercent": 95, "onTimeGuaranteed": true,
+    "boardingPoints": ["Bangalore Majestic", "Hebbal", "Yelahanka", "Anantapur", "Kurnool"],
+    "dropPoints": ["Hyderabad MGBS", "Ameerpet", "Kukatpally"]
+  },
+  {
+    "id": "BUS010", "name": "RouteRide Kongu Express", "from": "Bangalore", "to": "Coimbatore",
+    "departure": "21:00", "arrival": "05:30", "duration": "8h 30m", "type": "Non-AC Seater", "price": 620,
+    "totalSeats": 32, "bookedSeats": [6, 15, 24], "rating": 4.1, "reviewCount": 59,
+    "onTimePercent": 90, "onTimeGuaranteed": false,
+    "boardingPoints": ["Bangalore Majestic", "Electronic City", "Hosur", "Salem", "Avinashi"],
+    "dropPoints": ["Coimbatore Gandhipuram", "Coimbatore Ukkadam"]
+  },
+  {
+    "id": "BUS011", "name": "RouteRide Western Ghats", "from": "Coimbatore", "to": "Chennai",
+    "departure": "20:00", "arrival": "05:00", "duration": "9h", "type": "AC Seater", "price": 720,
+    "totalSeats": 32, "bookedSeats": [7, 16, 25], "rating": 4.4, "reviewCount": 76,
+    "onTimePercent": 93, "onTimeGuaranteed": true,
+    "boardingPoints": ["Coimbatore Gandhipuram", "Tiruppur", "Avinashi", "Salem", "Vellore"],
+    "dropPoints": ["Chennai CMBT", "Koyambedu", "Egmore"]
+  },
+  {
+    "id": "BUS012", "name": "RouteRide Vaigai Traveller", "from": "Madurai", "to": "Bangalore",
+    "departure": "20:30", "arrival": "06:30", "duration": "10h", "type": "AC Sleeper", "price": 920,
+    "totalSeats": 32, "bookedSeats": [3, 12, 27], "rating": 4.5, "reviewCount": 88,
+    "onTimePercent": 94, "onTimeGuaranteed": true,
+    "boardingPoints": ["Madurai Periyar", "Dindigul", "Karur", "Salem", "Dharmapuri"],
+    "dropPoints": ["Bangalore Electronic City", "Silk Board", "Bangalore Majestic"]
+  },
+  {
+    "id": "BUS013", "name": "RouteRide Hyderabad Flyer", "from": "Hyderabad", "to": "Bangalore",
+    "departure": "21:00", "arrival": "07:00", "duration": "10h", "type": "AC Seater", "price": 980,
+    "totalSeats": 32, "bookedSeats": [5, 13, 23], "rating": 4.3, "reviewCount": 72,
+    "onTimePercent": 92, "onTimeGuaranteed": true,
+    "boardingPoints": ["Hyderabad MGBS", "Ameerpet", "Kurnool", "Anantapur"],
+    "dropPoints": ["Bangalore Majestic", "Hebbal", "Electronic City"]
+  },
+  {
+    "id": "BUS014", "name": "RouteRide Coromandel Link", "from": "Hyderabad", "to": "Chennai",
+    "departure": "19:15", "arrival": "07:15", "duration": "12h", "type": "AC Sleeper", "price": 1250,
+    "totalSeats": 32, "bookedSeats": [4, 11, 20], "rating": 4.5, "reviewCount": 90,
+    "onTimePercent": 93, "onTimeGuaranteed": true,
+    "boardingPoints": ["Hyderabad MGBS", "Ameerpet", "Nellore", "Guntur", "Ongole"],
+    "dropPoints": ["Chennai CMBT", "Koyambedu", "Egmore"]
+  },
+  {
+    "id": "BUS015", "name": "RouteRide Charminar Express", "from": "Hyderabad", "to": "Madurai",
+    "departure": "18:45", "arrival": "08:15", "duration": "13h 30m", "type": "AC Seater", "price": 1400,
+    "totalSeats": 32, "bookedSeats": [6, 14, 26], "rating": 4.2, "reviewCount": 54,
+    "onTimePercent": 89, "onTimeGuaranteed": false,
+    "boardingPoints": ["Hyderabad MGBS", "Ameerpet", "Kurnool", "Anantapur", "Bangalore Majestic"],
+    "dropPoints": ["Madurai Periyar", "Madurai Mattuthavani"]
+  }
+]
+ 

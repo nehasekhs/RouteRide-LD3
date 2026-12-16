@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" role="img" aria-labelledby="title">
+  <title id="title">RouteRide bus passing city buildings</title>
+  <rect width="900" height="600" fill="#8ed8de"/>
+  <path fill="#f5c95d" d="M0 0h900v76H0z"/>
+  <path fill="#3e7990" d="M0 287h130V126h114v161h75V91h134v196h81V154h94v133h90V111h140v176h42v213H0z"/>
+  <path fill="#e8ab77" d="M28 178h25v35H28zm44 0h25v35H72zm89-25h25v35h-25zm45 0h25v35h-25zm116-18h25v35h-25zm45 0h25v35h-25zm151 55h25v35h-25zm44 0h25v35h-25zm181-39h25v35h-25zm45 0h25v35h-25z"/>
+  <path fill="#e9f1e8" d="M0 367q210-39 445 0t455-8v241H0z"/>
+  <path fill="#344f68" d="M0 455q260-60 472 0t428-12v157H0z"/>
+  <path fill="#f2a94f" d="M248 305h421q52 0 67 45l17 119H226V335q0-30 22-30"/>
+  <path fill="#fff5dd" d="M279 325h117v97H254v-71q0-26 25-26m133 0h95v97h-95zm111 0h93q24 0 31 26l12 71H523z"/>
+  <path fill="#3eafba" d="M289 337h94v75h-111v-58q0-17 17-17m133 0h76v75h-76zm111 0h85q11 0 15 14l10 61H533z"/>
+  <path fill="#cf4e4b" d="M230 425h519l4 35H226z"/>
+  <circle cx="324" cy="466" r="37" fill="#173349"/><circle cx="324" cy="466" r="18" fill="#d9e5e3"/>
+  <circle cx="670" cy="466" r="37" fill="#173349"/><circle cx="670" cy="466" r="18" fill="#d9e5e3"/>
+</svg>

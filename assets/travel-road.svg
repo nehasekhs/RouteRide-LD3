@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" role="img" aria-labelledby="title">
+  <title id="title">Bus route winding through green hills</title>
+  <rect width="900" height="600" fill="#82d0d5"/>
+  <path fill="#f4c95d" d="M0 0h900v58H0z"/>
+  <path fill="#71a986" d="m0 330 155-180 110 112L414 92l188 225 126-143 172 173v253H0z"/>
+  <path fill="#397d67" d="m0 408 180-142 130 106 174-154 165 189 115-96 136 100v189H0z"/>
+  <path fill="#d4e4af" d="M0 453q185-75 365-8t535-35v190H0z"/>
+  <path fill="#465b66" d="M0 600q98-131 225-139t191-75q57-59 127-49 61 10 116 68 65 67 241 33v162z"/>
+  <path fill="none" stroke="#f4d36d" stroke-dasharray="20 19" stroke-linecap="round" stroke-width="8" d="M0 571q110-111 220-112t197-72q54-49 112-30t96 74q67 65 275 37"/>
+  <g transform="translate(475 306)">
+    <path fill="#17374b" d="M0 28q0-19 20-19h142q27 0 35 26l13 97H0z"/>
+    <path fill="#fff5dc" d="M25 25h46v45H15V35q0-10 10-10m58 0h43v45H83zm54 0h20q12 0 17 14l6 31h-43z"/>
+    <path fill="#44b8c2" d="M26 31h39v33H20V37q0-6 6-6m59 0h35v33H85zm54 0h17q5 0 8 9l5 24h-30z"/>
+    <path fill="#e96552" d="M0 77h205l3 25H0z"/>
+    <circle cx="42" cy="113" r="20" fill="#132e43"/><circle cx="42" cy="113" r="9" fill="#e3ece6"/>
+    <circle cx="166" cy="113" r="20" fill="#132e43"/><circle cx="166" cy="113" r="9" fill="#e3ece6"/>
+  </g>
+</svg>

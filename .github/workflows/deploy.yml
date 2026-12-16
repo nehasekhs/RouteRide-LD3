@@ -1,0 +1,57 @@
+name: Deploy RouteRide v2.0.1 Recovery
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  recovery:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ap-south-1
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: Install browser test dependencies
+        run: npm install --no-save --package-lock=false @playwright/test@1.55.0
+      - name: Validate JavaScript
+        run: find js -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Validate JSON
+        run: node -e 'const fs = require("fs"); JSON.parse(fs.readFileSync("data/buses.json", "utf8"));'
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - run: zip -r routeride-v2.0.1.zip index.html assets css js data
+      - name: Upload verified artifact
+        env:
+          AWS_DEFAULT_REGION: ${{ vars.AWS_DEFAULT_REGION }}
+          RECOVERY_BUCKET: ${{ vars.RECOVERY_BUCKET }}
+        run: |
+          test -n "$AWS_DEFAULT_REGION" || { echo "Missing variable: AWS_DEFAULT_REGION"; exit 1; }
+          test -n "$RECOVERY_BUCKET" || { echo "Missing variable: RECOVERY_BUCKET"; exit 1; }
+          aws s3 cp routeride-v2.0.1.zip "s3://$RECOVERY_BUCKET/releases/v2.0.1/routeride-v2.0.1.zip"
+      - name: Verify HTTP
+        env:
+          ROUTERIDE_URL: ${{ vars.ROUTERIDE_URL }}
+        run: |
+          test -n "$ROUTERIDE_URL" || { echo "Missing variable: ROUTERIDE_URL"; exit 1; }
+          curl --fail --head "$ROUTERIDE_URL/"
+      - name: Verify browser recovery
+        env:
+          ROUTERIDE_URL: ${{ vars.ROUTERIDE_URL }}
+        run: |
+          test -n "$ROUTERIDE_URL" || { echo "Missing variable: ROUTERIDE_URL"; exit 1; }
+          npx playwright test
+      - name: Archive recovery evidence
+        if: always()
+        env:
+          AWS_DEFAULT_REGION: ${{ vars.AWS_DEFAULT_REGION }}
+          EVIDENCE_BUCKET: ${{ vars.EVIDENCE_BUCKET }}
+        run: |
+          mkdir -p evidence/v2.0.1
+          printf 'commit=%s\nrelease=v2.0.1\nrun=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > evidence/v2.0.1/recovery.txt
+          test -z "$EVIDENCE_BUCKET" || aws s3 cp evidence/v2.0.1/recovery.txt "s3://$EVIDENCE_BUCKET/releases/v2.0.1/recovery.txt"
