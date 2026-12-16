@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" role="img" aria-labelledby="title">
+  <title id="title">Colorful Indian city gateway and route</title>
+  <rect width="900" height="600" fill="#f6c965"/>
+  <path fill="#f7e3b4" d="M0 340h900v260H0z"/>
+  <path fill="#c94f42" d="M132 493V237l70-86 72 86v256h-48V286h-46v207z"/>
+  <path fill="#e97854" d="M95 237h217v34H95zM165 144l37-72 38 72z"/>
+  <path fill="#214e5b" d="M174 493V342q28-53 57 0v151z"/>
+  <path fill="#2b8979" d="M0 493h900v107H0z"/>
+  <path fill="#173a4a" d="M357 405h377q40 0 48 39l12 51H348v-68q0-22 9-22"/>
+  <path fill="#fff8e6" d="M378 422h104v46H365v-34q0-12 13-12m119 0h86v46h-86zm100 0h91q16 0 20 18l5 28h-116z"/>
+  <path fill="#42b7c5" d="M386 428h87v34h-96v-27q0-7 9-7m117 0h72v34h-72zm100 0h75q7 0 10 8l5 26h-90z"/>
+  <path fill="#ef7155" d="M352 474h441l5 21H348z"/>
+  <circle cx="420" cy="499" r="24" fill="#18354a"/><circle cx="420" cy="499" r="11" fill="#dce8df"/>
+  <circle cx="725" cy="499" r="24" fill="#18354a"/><circle cx="725" cy="499" r="11" fill="#dce8df"/>
+  <path fill="none" stroke="#f5c955" stroke-dasharray="16 14" stroke-linecap="round" stroke-width="8" d="M0 559q160-40 300 0t300 0 300 0"/>
+</svg>
