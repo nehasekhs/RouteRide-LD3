@@ -1,0 +1,48 @@
+name: RouteRide PR Validation
+on:
+  pull_request:
+    branches: [develop]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - name: Validate JavaScript
+        run: npm run validate:js
+      - name: Validate JSON
+        run: npm run validate:json
+      - name: Install Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - name: Terraform format check
+        run: terraform fmt -check -recursive infra
+      - name: Terraform initialize and validate
+        working-directory: infra
+        run: terraform init -backend=false && terraform validate
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run browser tests
+        run: npm test
+      - name: Package candidate
+        if: success()
+        run: zip -r routeride-v1.0.0.zip index.html css js data
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-results
+          path: |
+            playwright-report/
+            test-results/
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: routeride-v1.0.0-candidate
+          path: routeride-v1.0.0.zip
