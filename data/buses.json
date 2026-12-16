@@ -1,1448 +1,302 @@
-{
-  "schemaVersion": "1.0.0",
-  "currency": "INR",
-  "disclaimer": "Fictional demonstration data only. These are not real bus services or tickets. Seat availability is stored locally in the user's browser and is not shared across devices.",
-  "cities": [
-    {
-      "code": "MAA",
-      "name": "Chennai"
-    },
-    {
-      "code": "BLR",
-      "name": "Bengaluru"
-    },
-    {
-      "code": "HYD",
-      "name": "Hyderabad"
-    }
-  ],
-  "services": [
-    {
-      "busId": "RR-BUS-1001",
-      "operator": "Sri Travels",
-      "origin": {
-        "city": "Chennai",
-        "code": "MAA"
-      },
-      "destination": {
-        "city": "Bengaluru",
-        "code": "BLR"
-      },
-      "busType": "AC Sleeper (2+1)",
-      "departureTime": "22:00",
-      "arrivalTime": "05:30",
-      "arrivalDayOffset": 1,
-      "duration": "7h 30m",
-      "baseFare": 1200,
-      "seatLayout": {
-        "type": "sleeper",
-        "rows": 6,
-        "columns": [
-          "A",
-          "B",
-          "C"
-        ],
-        "aisleAfter": [
-          "B"
-        ],
-        "seats": [
-          {
-            "id": "1A",
-            "row": 1,
-            "column": "A",
-            "type": "single"
-          },
-          {
-            "id": "1B",
-            "row": 1,
-            "column": "B",
-            "type": "lower"
-          },
-          {
-            "id": "1C",
-            "row": 1,
-            "column": "C",
-            "type": "upper"
-          },
-          {
-            "id": "2A",
-            "row": 2,
-            "column": "A",
-            "type": "single"
-          },
-          {
-            "id": "2B",
-            "row": 2,
-            "column": "B",
-            "type": "lower"
-          },
-          {
-            "id": "2C",
-            "row": 2,
-            "column": "C",
-            "type": "upper"
-          },
-          {
-            "id": "3A",
-            "row": 3,
-            "column": "A",
-            "type": "single"
-          },
-          {
-            "id": "3B",
-            "row": 3,
-            "column": "B",
-            "type": "lower"
-          },
-          {
-            "id": "3C",
-            "row": 3,
-            "column": "C",
-            "type": "upper"
-          },
-          {
-            "id": "4A",
-            "row": 4,
-            "column": "A",
-            "type": "single"
-          },
-          {
-            "id": "4B",
-            "row": 4,
-            "column": "B",
-            "type": "lower"
-          },
-          {
-            "id": "4C",
-            "row": 4,
-            "column": "C",
-            "type": "upper"
-          },
-          {
-            "id": "5A",
-            "row": 5,
-            "column": "A",
-            "type": "single"
-          },
-          {
-            "id": "5B",
-            "row": 5,
-            "column": "B",
-            "type": "lower"
-          },
-          {
-            "id": "5C",
-            "row": 5,
-            "column": "C",
-            "type": "upper"
-          },
-          {
-            "id": "6A",
-            "row": 6,
-            "column": "A",
-            "type": "single"
-          },
-          {
-            "id": "6B",
-            "row": 6,
-            "column": "B",
-            "type": "lower"
-          },
-          {
-            "id": "6C",
-            "row": 6,
-            "column": "C",
-            "type": "upper"
-          }
-        ]
-      },
-      "initialAvailableSeats": [
-        "1A",
-        "1B",
-        "1C",
-        "2A",
-        "2B",
-        "2C",
-        "3A",
-        "3B",
-        "3C",
-        "4A",
-        "4B",
-        "4C",
-        "5A",
-        "5B",
-        "5C",
-        "6A",
-        "6B",
-        "6C"
-      ],
-      "featured": true
-    },
-    {
-      "busId": "RR-BUS-1002",
-      "operator": "City Express",
-      "origin": {
-        "city": "Chennai",
-        "code": "MAA"
-      },
-      "destination": {
-        "city": "Bengaluru",
-        "code": "BLR"
-      },
-      "busType": "AC Seater (2+2)",
-      "departureTime": "21:00",
-      "arrivalTime": "04:30",
-      "arrivalDayOffset": 1,
-      "duration": "7h 30m",
-      "baseFare": 950,
-      "seatLayout": {
-        "type": "seater",
-        "rows": 7,
-        "columns": [
-          "A",
-          "B",
-          "C",
-          "D"
-        ],
-        "aisleAfter": [
-          "B"
-        ],
-        "seats": [
-          {
-            "id": "1A",
-            "row": 1,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "1B",
-            "row": 1,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "1C",
-            "row": 1,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "1D",
-            "row": 1,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "2A",
-            "row": 2,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "2B",
-            "row": 2,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "2C",
-            "row": 2,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "2D",
-            "row": 2,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "3A",
-            "row": 3,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "3B",
-            "row": 3,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "3C",
-            "row": 3,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "3D",
-            "row": 3,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "4A",
-            "row": 4,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "4B",
-            "row": 4,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "4C",
-            "row": 4,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "4D",
-            "row": 4,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "5A",
-            "row": 5,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "5B",
-            "row": 5,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "5C",
-            "row": 5,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "5D",
-            "row": 5,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "6A",
-            "row": 6,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "6B",
-            "row": 6,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "6C",
-            "row": 6,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "6D",
-            "row": 6,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "7A",
-            "row": 7,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "7B",
-            "row": 7,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "7C",
-            "row": 7,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "7D",
-            "row": 7,
-            "column": "D",
-            "type": "standard"
-          }
-        ]
-      },
-      "initialAvailableSeats": [
-        "1A",
-        "1B",
-        "1C",
-        "1D",
-        "2A",
-        "2B",
-        "2C",
-        "2D",
-        "3A",
-        "3B",
-        "3C",
-        "3D",
-        "4A",
-        "4B",
-        "4C",
-        "4D",
-        "5A",
-        "5B",
-        "5C",
-        "5D",
-        "6A",
-        "6B",
-        "6C",
-        "6D",
-        "7A",
-        "7B",
-        "7C",
-        "7D"
-      ],
-      "featured": true
-    },
-    {
-      "busId": "RR-BUS-1003",
-      "operator": "South Line",
-      "origin": {
-        "city": "Chennai",
-        "code": "MAA"
-      },
-      "destination": {
-        "city": "Bengaluru",
-        "code": "BLR"
-      },
-      "busType": "Non-AC Seater (2+3)",
-      "departureTime": "20:30",
-      "arrivalTime": "06:00",
-      "arrivalDayOffset": 1,
-      "duration": "9h 30m",
-      "baseFare": 750,
-      "seatLayout": {
-        "type": "seater",
-        "rows": 8,
-        "columns": [
-          "A",
-          "B",
-          "C",
-          "D",
-          "E"
-        ],
-        "aisleAfter": [
-          "B"
-        ],
-        "seats": [
-          {
-            "id": "1A",
-            "row": 1,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "1B",
-            "row": 1,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "1C",
-            "row": 1,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "1D",
-            "row": 1,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "1E",
-            "row": 1,
-            "column": "E",
-            "type": "standard"
-          },
-          {
-            "id": "2A",
-            "row": 2,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "2B",
-            "row": 2,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "2C",
-            "row": 2,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "2D",
-            "row": 2,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "2E",
-            "row": 2,
-            "column": "E",
-            "type": "standard"
-          },
-          {
-            "id": "3A",
-            "row": 3,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "3B",
-            "row": 3,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "3C",
-            "row": 3,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "3D",
-            "row": 3,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "3E",
-            "row": 3,
-            "column": "E",
-            "type": "standard"
-          },
-          {
-            "id": "4A",
-            "row": 4,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "4B",
-            "row": 4,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "4C",
-            "row": 4,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "4D",
-            "row": 4,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "4E",
-            "row": 4,
-            "column": "E",
-            "type": "standard"
-          },
-          {
-            "id": "5A",
-            "row": 5,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "5B",
-            "row": 5,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "5C",
-            "row": 5,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "5D",
-            "row": 5,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "5E",
-            "row": 5,
-            "column": "E",
-            "type": "standard"
-          },
-          {
-            "id": "6A",
-            "row": 6,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "6B",
-            "row": 6,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "6C",
-            "row": 6,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "6D",
-            "row": 6,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "6E",
-            "row": 6,
-            "column": "E",
-            "type": "standard"
-          },
-          {
-            "id": "7A",
-            "row": 7,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "7B",
-            "row": 7,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "7C",
-            "row": 7,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "7D",
-            "row": 7,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "7E",
-            "row": 7,
-            "column": "E",
-            "type": "standard"
-          },
-          {
-            "id": "8A",
-            "row": 8,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "8B",
-            "row": 8,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "8C",
-            "row": 8,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "8D",
-            "row": 8,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "8E",
-            "row": 8,
-            "column": "E",
-            "type": "standard"
-          }
-        ]
-      },
-      "initialAvailableSeats": [
-        "1A",
-        "1B",
-        "1C",
-        "1D",
-        "1E",
-        "2A",
-        "2B",
-        "2C",
-        "2D",
-        "2E",
-        "3A",
-        "3B",
-        "3C",
-        "3D",
-        "3E",
-        "4A",
-        "4B",
-        "4C",
-        "4D",
-        "4E",
-        "5A",
-        "5B",
-        "5C",
-        "5D",
-        "5E",
-        "6A",
-        "6B",
-        "6C",
-        "6D",
-        "6E",
-        "7A",
-        "7B",
-        "7C",
-        "7D",
-        "7E",
-        "8A",
-        "8B",
-        "8C",
-        "8D",
-        "8E"
-      ],
-      "featured": true
-    },
-    {
-      "busId": "RR-BUS-1004",
-      "operator": "GreenWay Travels",
-      "origin": {
-        "city": "Bengaluru",
-        "code": "BLR"
-      },
-      "destination": {
-        "city": "Chennai",
-        "code": "MAA"
-      },
-      "busType": "AC Sleeper (2+1)",
-      "departureTime": "22:15",
-      "arrivalTime": "05:45",
-      "arrivalDayOffset": 1,
-      "duration": "7h 30m",
-      "baseFare": 1150,
-      "seatLayout": {
-        "type": "sleeper",
-        "rows": 6,
-        "columns": [
-          "A",
-          "B",
-          "C"
-        ],
-        "aisleAfter": [
-          "B"
-        ],
-        "seats": [
-          {
-            "id": "1A",
-            "row": 1,
-            "column": "A",
-            "type": "single"
-          },
-          {
-            "id": "1B",
-            "row": 1,
-            "column": "B",
-            "type": "lower"
-          },
-          {
-            "id": "1C",
-            "row": 1,
-            "column": "C",
-            "type": "upper"
-          },
-          {
-            "id": "2A",
-            "row": 2,
-            "column": "A",
-            "type": "single"
-          },
-          {
-            "id": "2B",
-            "row": 2,
-            "column": "B",
-            "type": "lower"
-          },
-          {
-            "id": "2C",
-            "row": 2,
-            "column": "C",
-            "type": "upper"
-          },
-          {
-            "id": "3A",
-            "row": 3,
-            "column": "A",
-            "type": "single"
-          },
-          {
-            "id": "3B",
-            "row": 3,
-            "column": "B",
-            "type": "lower"
-          },
-          {
-            "id": "3C",
-            "row": 3,
-            "column": "C",
-            "type": "upper"
-          },
-          {
-            "id": "4A",
-            "row": 4,
-            "column": "A",
-            "type": "single"
-          },
-          {
-            "id": "4B",
-            "row": 4,
-            "column": "B",
-            "type": "lower"
-          },
-          {
-            "id": "4C",
-            "row": 4,
-            "column": "C",
-            "type": "upper"
-          },
-          {
-            "id": "5A",
-            "row": 5,
-            "column": "A",
-            "type": "single"
-          },
-          {
-            "id": "5B",
-            "row": 5,
-            "column": "B",
-            "type": "lower"
-          },
-          {
-            "id": "5C",
-            "row": 5,
-            "column": "C",
-            "type": "upper"
-          },
-          {
-            "id": "6A",
-            "row": 6,
-            "column": "A",
-            "type": "single"
-          },
-          {
-            "id": "6B",
-            "row": 6,
-            "column": "B",
-            "type": "lower"
-          },
-          {
-            "id": "6C",
-            "row": 6,
-            "column": "C",
-            "type": "upper"
-          }
-        ]
-      },
-      "initialAvailableSeats": [
-        "1A",
-        "1B",
-        "1C",
-        "2A",
-        "2B",
-        "2C",
-        "3A",
-        "3B",
-        "3C",
-        "4A",
-        "4B",
-        "4C",
-        "5A",
-        "5B",
-        "5C",
-        "6A",
-        "6B",
-        "6C"
-      ],
-      "featured": false
-    },
-    {
-      "busId": "RR-BUS-1005",
-      "operator": "Deccan Roadways",
-      "origin": {
-        "city": "Chennai",
-        "code": "MAA"
-      },
-      "destination": {
-        "city": "Hyderabad",
-        "code": "HYD"
-      },
-      "busType": "AC Seater (2+2)",
-      "departureTime": "19:45",
-      "arrivalTime": "07:15",
-      "arrivalDayOffset": 1,
-      "duration": "11h 30m",
-      "baseFare": 1350,
-      "seatLayout": {
-        "type": "seater",
-        "rows": 7,
-        "columns": [
-          "A",
-          "B",
-          "C",
-          "D"
-        ],
-        "aisleAfter": [
-          "B"
-        ],
-        "seats": [
-          {
-            "id": "1A",
-            "row": 1,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "1B",
-            "row": 1,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "1C",
-            "row": 1,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "1D",
-            "row": 1,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "2A",
-            "row": 2,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "2B",
-            "row": 2,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "2C",
-            "row": 2,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "2D",
-            "row": 2,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "3A",
-            "row": 3,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "3B",
-            "row": 3,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "3C",
-            "row": 3,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "3D",
-            "row": 3,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "4A",
-            "row": 4,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "4B",
-            "row": 4,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "4C",
-            "row": 4,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "4D",
-            "row": 4,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "5A",
-            "row": 5,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "5B",
-            "row": 5,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "5C",
-            "row": 5,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "5D",
-            "row": 5,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "6A",
-            "row": 6,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "6B",
-            "row": 6,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "6C",
-            "row": 6,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "6D",
-            "row": 6,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "7A",
-            "row": 7,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "7B",
-            "row": 7,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "7C",
-            "row": 7,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "7D",
-            "row": 7,
-            "column": "D",
-            "type": "standard"
-          }
-        ]
-      },
-      "initialAvailableSeats": [
-        "1A",
-        "1B",
-        "1C",
-        "1D",
-        "2A",
-        "2B",
-        "2C",
-        "2D",
-        "3A",
-        "3B",
-        "3C",
-        "3D",
-        "4A",
-        "4B",
-        "4C",
-        "4D",
-        "5A",
-        "5B",
-        "5C",
-        "5D",
-        "6A",
-        "6B",
-        "6C",
-        "6D",
-        "7A",
-        "7B",
-        "7C",
-        "7D"
-      ],
-      "featured": false
-    },
-    {
-      "busId": "RR-BUS-1006",
-      "operator": "MetroLink Travels",
-      "origin": {
-        "city": "Hyderabad",
-        "code": "HYD"
-      },
-      "destination": {
-        "city": "Chennai",
-        "code": "MAA"
-      },
-      "busType": "Non-AC Seater (2+3)",
-      "departureTime": "18:30",
-      "arrivalTime": "06:00",
-      "arrivalDayOffset": 1,
-      "duration": "11h 30m",
-      "baseFare": 900,
-      "seatLayout": {
-        "type": "seater",
-        "rows": 8,
-        "columns": [
-          "A",
-          "B",
-          "C",
-          "D",
-          "E"
-        ],
-        "aisleAfter": [
-          "B"
-        ],
-        "seats": [
-          {
-            "id": "1A",
-            "row": 1,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "1B",
-            "row": 1,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "1C",
-            "row": 1,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "1D",
-            "row": 1,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "1E",
-            "row": 1,
-            "column": "E",
-            "type": "standard"
-          },
-          {
-            "id": "2A",
-            "row": 2,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "2B",
-            "row": 2,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "2C",
-            "row": 2,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "2D",
-            "row": 2,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "2E",
-            "row": 2,
-            "column": "E",
-            "type": "standard"
-          },
-          {
-            "id": "3A",
-            "row": 3,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "3B",
-            "row": 3,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "3C",
-            "row": 3,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "3D",
-            "row": 3,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "3E",
-            "row": 3,
-            "column": "E",
-            "type": "standard"
-          },
-          {
-            "id": "4A",
-            "row": 4,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "4B",
-            "row": 4,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "4C",
-            "row": 4,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "4D",
-            "row": 4,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "4E",
-            "row": 4,
-            "column": "E",
-            "type": "standard"
-          },
-          {
-            "id": "5A",
-            "row": 5,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "5B",
-            "row": 5,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "5C",
-            "row": 5,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "5D",
-            "row": 5,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "5E",
-            "row": 5,
-            "column": "E",
-            "type": "standard"
-          },
-          {
-            "id": "6A",
-            "row": 6,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "6B",
-            "row": 6,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "6C",
-            "row": 6,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "6D",
-            "row": 6,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "6E",
-            "row": 6,
-            "column": "E",
-            "type": "standard"
-          },
-          {
-            "id": "7A",
-            "row": 7,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "7B",
-            "row": 7,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "7C",
-            "row": 7,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "7D",
-            "row": 7,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "7E",
-            "row": 7,
-            "column": "E",
-            "type": "standard"
-          },
-          {
-            "id": "8A",
-            "row": 8,
-            "column": "A",
-            "type": "standard"
-          },
-          {
-            "id": "8B",
-            "row": 8,
-            "column": "B",
-            "type": "standard"
-          },
-          {
-            "id": "8C",
-            "row": 8,
-            "column": "C",
-            "type": "standard"
-          },
-          {
-            "id": "8D",
-            "row": 8,
-            "column": "D",
-            "type": "standard"
-          },
-          {
-            "id": "8E",
-            "row": 8,
-            "column": "E",
-            "type": "standard"
-          }
-        ]
-      },
-      "initialAvailableSeats": [
-        "1A",
-        "1B",
-        "1C",
-        "1D",
-        "1E",
-        "2A",
-        "2B",
-        "2C",
-        "2D",
-        "2E",
-        "3A",
-        "3B",
-        "3C",
-        "3D",
-        "3E",
-        "4A",
-        "4B",
-        "4C",
-        "4D",
-        "4E",
-        "5A",
-        "5B",
-        "5C",
-        "5D",
-        "5E",
-        "6A",
-        "6B",
-        "6C",
-        "6D",
-        "6E",
-        "7A",
-        "7B",
-        "7C",
-        "7D",
-        "7E",
-        "8A",
-        "8B",
-        "8C",
-        "8D",
-        "8E"
-      ],
-      "featured": false
-    }
-  ],
-  "defaultDemoJourneyDate": "2026-12-18",
-  "notes": [
-    "The sample visual reference uses 18 December 2026 for the Chennai to Bengaluru demonstration.",
-    "The displayed sample seat labels and booking references are illustrative only.",
-    "For v1.0.0, availability starts from initialAvailableSeats and is updated locally per bus and journey date using localStorage.",
-    "Do not hardcode sample passenger details or claim the sample booking is already confirmed."
-  ]
-}
+[
+
+  {
+
+    "id": "BUS001",
+
+    "name": "RouteRide Express",
+
+    "from": "Chennai",
+
+    "to": "Bangalore",
+
+    "departure": "06:00",
+
+    "arrival": "12:30",
+
+    "duration": "6h 30m",
+
+    "type": "AC Sleeper",
+
+    "price": 850,
+
+    "totalSeats": 32,
+
+    "bookedSeats": [3, 7, 12, 18],
+
+    "rating": 4.7,
+
+    "reviewCount": 128,
+
+    "onTimePercent": 96,
+
+    "onTimeGuaranteed": true,
+
+    "boardingPoints": ["Chennai Central", "Egmore", "Koyambedu", "Tambaram", "Chengalpattu", "Vellore", "Krishnagiri", "Hosur", "Electronic City"],
+
+    "dropPoints": ["Chennai Central", "Egmore", "Koyambedu", "Tambaram", "Chengalpattu", "Vellore", "Krishnagiri", "Hosur", "Bangalore Majestic"]
+
+  },
+
+  {
+
+    "id": "BUS002",
+
+    "name": "RouteRide Premium",
+
+    "from": "Chennai",
+
+    "to": "Hyderabad",
+
+    "departure": "20:00",
+
+    "arrival": "07:00",
+
+    "duration": "11h",
+
+    "type": "AC Seater",
+
+    "price": 1200,
+
+    "totalSeats": 32,
+
+    "bookedSeats": [2, 5, 10, 15],
+
+    "rating": 4.5,
+
+    "reviewCount": 96,
+
+    "onTimePercent": 94,
+
+    "onTimeGuaranteed": true,
+
+    "boardingPoints": ["Chennai Central", "Egmore", "CMBT", "Velachery", "Tambaram", "Vellore", "Nellore", "Guntur", "Hyderabad Ameerpet"],
+
+    "dropPoints": ["Chennai Central", "Egmore", "CMBT", "Velachery", "Tambaram", "Vellore", "Nellore", "Guntur", "Hyderabad MGBS"]
+
+  },
+
+  {
+
+    "id": "BUS003",
+
+    "name": "RouteRide Comfort",
+
+    "from": "Chennai",
+
+    "to": "Coimbatore",
+
+    "departure": "07:30",
+
+    "arrival": "15:30",
+
+    "duration": "8h",
+
+    "type": "Non-AC Sleeper",
+
+    "price": 650,
+
+    "totalSeats": 32,
+
+    "bookedSeats": [1, 4, 9],
+
+    "rating": 4.2,
+
+    "reviewCount": 74,
+
+    "onTimePercent": 91,
+
+    "onTimeGuaranteed": true,
+
+    "boardingPoints": ["Chennai Central", "Egmore", "CMBT", "Koyambedu", "Sriperumbudur", "Vellore", "Salem", "Avinashi", "Coimbatore Gandhipuram"],
+
+    "dropPoints": ["Chennai Central", "Egmore", "CMBT", "Koyambedu", "Sriperumbudur", "Vellore", "Salem", "Avinashi", "Coimbatore Ukkadam"]
+
+  },
+
+  {
+
+    "id": "BUS004",
+
+    "name": "RouteRide Superfast",
+
+    "from": "Bangalore",
+
+    "to": "Chennai",
+
+    "departure": "22:00",
+
+    "arrival": "04:30",
+
+    "duration": "6h 30m",
+
+    "type": "AC Sleeper",
+
+    "price": 950,
+
+    "totalSeats": 32,
+
+    "bookedSeats": [6, 11, 16],
+
+    "rating": 4.6,
+
+    "reviewCount": 113,
+
+    "onTimePercent": 95,
+
+    "onTimeGuaranteed": true,
+
+    "boardingPoints": ["Bangalore Majestic", "Silk Board", "Electronic City", "Hosur", "Krishnagiri", "Vellore", "Chengalpattu", "Tambaram", "Chennai Central"],
+
+    "dropPoints": ["Bangalore Majestic", "Silk Board", "Electronic City", "Hosur", "Krishnagiri", "Vellore", "Chengalpattu", "Tambaram", "Chennai CMBT"]
+
+  },
+
+  {
+
+    "id": "BUS005",
+
+    "name": "RouteRide City Connect",
+
+    "from": "Madurai",
+
+    "to": "Chennai",
+
+    "departure": "21:00",
+
+    "arrival": "05:00",
+
+    "duration": "8h",
+
+    "type": "AC Seater",
+
+    "price": 750,
+
+    "totalSeats": 32,
+
+    "bookedSeats": [8, 13, 20],
+
+    "rating": 4.4,
+
+    "reviewCount": 87,
+
+    "onTimePercent": 93,
+
+    "onTimeGuaranteed": true,
+
+    "boardingPoints": ["Madurai Periyar", "Madurai Mattuthavani", "Dindigul", "Tiruchirappalli", "Karur", "Namakkal", "Salem", "Krishnagiri", "Chennai Central"],
+
+    "dropPoints": ["Madurai Periyar", "Madurai Mattuthavani", "Dindigul", "Tiruchirappalli", "Karur", "Namakkal", "Salem", "Koyambedu", "Chennai CMBT"]
+
+  },
+
+  {
+
+    "id": "BUS006",
+
+    "name": "RouteRide Night Rider",
+
+    "from": "Coimbatore",
+
+    "to": "Bangalore",
+
+    "departure": "22:30",
+
+    "arrival": "06:30",
+
+    "duration": "8h",
+
+    "type": "AC Sleeper",
+
+    "price": 900,
+
+    "totalSeats": 32,
+
+    "bookedSeats": [5, 14, 22],
+
+    "rating": 4.8,
+
+    "reviewCount": 142,
+
+    "onTimePercent": 97,
+
+    "onTimeGuaranteed": true,
+
+    "boardingPoints": ["Coimbatore Gandhipuram", "Coimbatore Ukkadam", "Avinashi", "Tiruppur", "Perundurai", "Salem", "Dharmapuri", "Hosur", "Bangalore Electronic City"],
+
+    "dropPoints": ["Coimbatore Gandhipuram", "Coimbatore Ukkadam", "Avinashi", "Tiruppur", "Perundurai", "Salem", "Dharmapuri", "Hosur", "Bangalore Majestic"]
+  },
+  {
+    "id": "BUS007", "name": "RouteRide South Star", "from": "Chennai", "to": "Madurai",
+    "departure": "21:15", "arrival": "05:15", "duration": "8h", "type": "AC Sleeper", "price": 780,
+    "totalSeats": 32, "bookedSeats": [4, 10, 19], "rating": 4.5, "reviewCount": 81,
+    "onTimePercent": 94, "onTimeGuaranteed": true,
+    "boardingPoints": ["Chennai Central", "Egmore", "CMBT", "Tambaram", "Villupuram", "Tiruchirappalli", "Dindigul"],
+    "dropPoints": ["Madurai Periyar", "Madurai Mattuthavani"]
+  },
+  {
+    "id": "BUS008", "name": "RouteRide Mysore Link", "from": "Chennai", "to": "Mysore",
+    "departure": "20:45", "arrival": "06:45", "duration": "10h", "type": "AC Seater", "price": 990,
+    "totalSeats": 32, "bookedSeats": [2, 9, 17], "rating": 4.3, "reviewCount": 67,
+    "onTimePercent": 92, "onTimeGuaranteed": false,
+    "boardingPoints": ["Chennai Central", "Koyambedu", "Vellore", "Bangalore Satellite Bus Stand"],
+    "dropPoints": ["Mysore Suburban Bus Stand", "Mysore Ring Road"]
+  },
+  {
+    "id": "BUS009", "name": "RouteRide Deccan Connect", "from": "Bangalore", "to": "Hyderabad",
+    "departure": "19:30", "arrival": "06:30", "duration": "11h", "type": "AC Sleeper", "price": 1100,
+    "totalSeats": 32, "bookedSeats": [1, 8, 21], "rating": 4.6, "reviewCount": 102,
+    "onTimePercent": 95, "onTimeGuaranteed": true,
+    "boardingPoints": ["Bangalore Majestic", "Hebbal", "Yelahanka", "Anantapur", "Kurnool"],
+    "dropPoints": ["Hyderabad MGBS", "Ameerpet", "Kukatpally"]
+  },
+  {
+    "id": "BUS010", "name": "RouteRide Kongu Express", "from": "Bangalore", "to": "Coimbatore",
+    "departure": "21:00", "arrival": "05:30", "duration": "8h 30m", "type": "Non-AC Seater", "price": 620,
+    "totalSeats": 32, "bookedSeats": [6, 15, 24], "rating": 4.1, "reviewCount": 59,
+    "onTimePercent": 90, "onTimeGuaranteed": false,
+    "boardingPoints": ["Bangalore Majestic", "Electronic City", "Hosur", "Salem", "Avinashi"],
+    "dropPoints": ["Coimbatore Gandhipuram", "Coimbatore Ukkadam"]
+  },
+  {
+    "id": "BUS011", "name": "RouteRide Western Ghats", "from": "Coimbatore", "to": "Chennai",
+    "departure": "20:00", "arrival": "05:00", "duration": "9h", "type": "AC Seater", "price": 720,
+    "totalSeats": 32, "bookedSeats": [7, 16, 25], "rating": 4.4, "reviewCount": 76,
+    "onTimePercent": 93, "onTimeGuaranteed": true,
+    "boardingPoints": ["Coimbatore Gandhipuram", "Tiruppur", "Avinashi", "Salem", "Vellore"],
+    "dropPoints": ["Chennai CMBT", "Koyambedu", "Egmore"]
+  },
+  {
+    "id": "BUS012", "name": "RouteRide Vaigai Traveller", "from": "Madurai", "to": "Bangalore",
+    "departure": "20:30", "arrival": "06:30", "duration": "10h", "type": "AC Sleeper", "price": 920,
+    "totalSeats": 32, "bookedSeats": [3, 12, 27], "rating": 4.5, "reviewCount": 88,
+    "onTimePercent": 94, "onTimeGuaranteed": true,
+    "boardingPoints": ["Madurai Periyar", "Dindigul", "Karur", "Salem", "Dharmapuri"],
+    "dropPoints": ["Bangalore Electronic City", "Silk Board", "Bangalore Majestic"]
+  },
+  {
+    "id": "BUS013", "name": "RouteRide Hyderabad Flyer", "from": "Hyderabad", "to": "Bangalore",
+    "departure": "21:00", "arrival": "07:00", "duration": "10h", "type": "AC Seater", "price": 980,
+    "totalSeats": 32, "bookedSeats": [5, 13, 23], "rating": 4.3, "reviewCount": 72,
+    "onTimePercent": 92, "onTimeGuaranteed": true,
+    "boardingPoints": ["Hyderabad MGBS", "Ameerpet", "Kurnool", "Anantapur"],
+    "dropPoints": ["Bangalore Majestic", "Hebbal", "Electronic City"]
+  },
+  {
+    "id": "BUS014", "name": "RouteRide Coromandel Link", "from": "Hyderabad", "to": "Chennai",
+    "departure": "19:15", "arrival": "07:15", "duration": "12h", "type": "AC Sleeper", "price": 1250,
+    "totalSeats": 32, "bookedSeats": [4, 11, 20], "rating": 4.5, "reviewCount": 90,
+    "onTimePercent": 93, "onTimeGuaranteed": true,
+    "boardingPoints": ["Hyderabad MGBS", "Ameerpet", "Nellore", "Guntur", "Ongole"],
+    "dropPoints": ["Chennai CMBT", "Koyambedu", "Egmore"]
+  },
+  {
+    "id": "BUS015", "name": "RouteRide Charminar Express", "from": "Hyderabad", "to": "Madurai",
+    "departure": "18:45", "arrival": "08:15", "duration": "13h 30m", "type": "AC Seater", "price": 1400,
+    "totalSeats": 32, "bookedSeats": [6, 14, 26], "rating": 4.2, "reviewCount": 54,
+    "onTimePercent": 89, "onTimeGuaranteed": false,
+    "boardingPoints": ["Hyderabad MGBS", "Ameerpet", "Kurnool", "Anantapur", "Bangalore Majestic"],
+    "dropPoints": ["Madurai Periyar", "Madurai Mattuthavani"]
+  }
+]
+ 

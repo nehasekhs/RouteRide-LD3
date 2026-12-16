@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 700" role="img" aria-labelledby="title">
+  <title id="title">RouteRide coach travelling across India</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#51c7db"/><stop offset="1" stop-color="#b9ecdc"/></linearGradient>
+    <linearGradient id="road" x2="0" y2="1"><stop stop-color="#496477"/><stop offset="1" stop-color="#172b42"/></linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v440H0z"/>
+  <path fill="#f6d479" d="M0 374h1600v48H0z"/>
+  <path fill="#388b72" d="M0 343h190v120H0zm215-94h122v214H215zm142 50h180v164H357zm205-126h148v290H562zm173 93h181v197H735zm212-71h125v268H947zm146 39h225v229h-225zm250-95h130v324h-130z"/>
+  <path fill="#f6b77c" d="M81 280h50v72H81zm190-5h30v38h-30zm340-95h42v58h-42zm58 89h40v43h-40zm275 91h45v47h-45zm285-144h46v59h-46zm189-42h37v45h-37z"/>
+  <path fill="#f5a85c" d="M0 412q335-30 655 6t945-14v110H0z"/>
+  <path fill="url(#road)" d="M0 503q480-45 825 10t775-9v196H0z"/>
+  <path fill="none" stroke="#f8d873" stroke-dasharray="42 38" stroke-width="9" d="M0 608q440-44 805 1t795-3"/>
+  <g transform="translate(758 322)">
+    <path fill="#102b4c" d="M34 22h451q47 0 61 48l18 166H15V61q0-39 19-39"/>
+    <path fill="#f7fbff" d="M54 43h421q30 0 37 31l9 80H42V58q0-15 12-15"/>
+    <path fill="#48bfd0" d="M57 53h72v88H48V62q0-9 9-9m89 0h72v88h-72zm89 0h72v88h-72zm89 0h72v88h-72zm87 0h53q12 0 15 13l9 75h-77z"/>
+    <path fill="#ec6856" d="M21 164h527l9 72H15v-53q0-19 6-19"/>
+    <path fill="#f4c95d" d="M46 177h120v15H46zm0 25h173v10H46z"/>
+    <circle cx="110" cy="241" r="39" fill="#13283d"/><circle cx="110" cy="241" r="20" fill="#dce7e8"/>
+    <circle cx="458" cy="241" r="39" fill="#13283d"/><circle cx="458" cy="241" r="20" fill="#dce7e8"/>
+    <path fill="#ffe7a4" d="m532 180 19 5 4 25-18-2z"/>
+  </g>
+  <path fill="#1c625a" d="M0 448h1600v15H0z"/>
+</svg>

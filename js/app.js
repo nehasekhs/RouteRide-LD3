@@ -1,371 +1,449 @@
-const STORAGE_KEY = 'routeride.bookings.v1';
-const state = { buses: [], bookings: [], selectedBus: null, selectedSeats: new Set(), passengerDetails: new Map(), search: null, storageNotice: '', currency: 'INR', disclaimer: '' };
+// RouteRide v1.0.0 - application initialization and search
 
-function localDate(offset = 0) {
-  const date = new Date();
-  date.setDate(date.getDate() + offset);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
+(() => {
 
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
-}
+    "use strict";
+ 
+    const busList = document.getElementById("bus-list");
 
-function readBookings() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    if (!Array.isArray(stored)) throw new Error('Stored bookings are not a list.');
-    const valid = stored.filter(booking => booking && typeof booking.reference === 'string' && typeof booking.busId === 'string' && typeof booking.journeyDate === 'string' && Array.isArray(booking.seats) && typeof booking.total === 'number');
-    if (valid.length !== stored.length) throw new Error('Stored booking data is incomplete.');
-    return valid;
-  } catch {
-    try { localStorage.removeItem(STORAGE_KEY); } catch { /* Storage may be unavailable in the browser. */ }
-    state.storageNotice = 'Saved booking data was invalid and has been cleared.';
-    return [];
-  }
-}
+    const searchForm = document.getElementById("search-form");
 
-function saveBookings() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.bookings));
-    return true;
-  } catch {
-    setMessage('#booking-message', 'This browser could not save the booking. Check available local storage and try again.');
-    return false;
-  }
-}
+    const searchMessage = document.getElementById("search-message");
 
-function setMessage(selector, message = '') {
-  document.querySelector(selector).textContent = message;
-}
+    const fromInput = document.getElementById("from");
 
-function formatFare(amount) {
-  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: state.currency, maximumFractionDigits: 0 }).format(amount);
-}
+    const toInput = document.getElementById("to");
 
-function normalizeService(service) {
-  const definitions = Array.isArray(service.seatLayout) ? service.seatLayout : service.seatLayout?.seats || [];
-  const seatIds = definitions.map(seat => typeof seat === 'string' ? seat : seat.id);
-  const origin = typeof service.origin === 'string' ? service.origin : service.origin.city;
-  const destination = typeof service.destination === 'string' ? service.destination : service.destination.city;
-  return {
-    ...service,
-    origin,
-    destination,
-    departure: service.departure || service.departureTime,
-    arrival: service.arrival || service.arrivalTime,
-    fare: service.fare ?? service.baseFare,
-    seatLayout: seatIds,
-    initialAvailableSeats: service.initialAvailableSeats || seatIds,
-    availableSeats: (service.initialAvailableSeats || seatIds).length,
-    seatColumns: Array.isArray(service.seatLayout?.columns) ? service.seatLayout.columns.length : 4
-  };
-}
+    const dateInput = document.getElementById("journey-date");
 
-function bookedSeats(busId, journeyDate) {
-  return state.bookings.filter(booking => booking.busId === busId && booking.journeyDate === journeyDate)
-    .flatMap(booking => booking.seats);
-}
+    const sortInput = document.getElementById("bus-sort");
+ 
+    let buses = [];
+ 
+    function localDateString(date) {
 
-function remainingSeats(bus, journeyDate) {
-  const reserved = bookedSeats(bus.busId, journeyDate);
-  return bus.initialAvailableSeats.filter(seat => !reserved.includes(seat)).length;
-}
+        const year = date.getFullYear();
 
-function populateLocations(cities) {
-  const origins = cities.map(city => city.name).sort();
-  const destinations = origins;
-  origins.forEach(origin => document.querySelector('#origin').add(new Option(origin, origin)));
-  destinations.forEach(destination => document.querySelector('#destination').add(new Option(destination, destination)));
-  const date = document.querySelector('#journey-date');
-  date.min = localDate();
-  const requestedDate = state.defaultJourneyDate;
-  date.value = requestedDate && requestedDate >= localDate() ? requestedDate : localDate(1);
-}
+        const month = String(date.getMonth() + 1).padStart(2, "0");
 
-function filteredBuses() {
-  const search = state.search;
-  return state.buses.filter(bus => !search || (bus.origin === search.origin && bus.destination === search.destination));
-}
+        const day = String(date.getDate()).padStart(2, "0");
 
-function renderBusList() {
-  const list = filteredBuses();
-  const target = document.querySelector('#bus-results');
-  const date = document.querySelector('#journey-date').value || localDate(1);
-  document.querySelector('#result-count').textContent = `${list.length} ${list.length === 1 ? 'service' : 'services'}`;
-  target.innerHTML = list.length ? list.map((bus, index) => {
-    const seats = remainingSeats(bus, date);
-    return `<article class="bus-card service-color-${index % 6}">
-      <div class="bus-card-top"><span class="bus-type">${escapeHtml(bus.busType)}</span><span class="bus-id">${escapeHtml(bus.busId)}</span></div>
-      <h3>${escapeHtml(bus.operator)}</h3>
-      <div class="route-line"><strong>${escapeHtml(bus.departure)}</strong><span aria-hidden="true"></span><strong>${escapeHtml(bus.arrival)}</strong></div>
-      <div class="route-cities"><span>${escapeHtml(bus.origin)}</span><span>${escapeHtml(bus.destination)}${bus.arrivalDayOffset ? ' · next day' : ''}</span></div>
-      <div class="service-detail">${escapeHtml(bus.duration || '')}${bus.featured ? '<span>Featured</span>' : ''}</div>
-      <div class="bus-card-bottom"><span class="fare">${formatFare(bus.fare)} <small>/ seat</small></span><span class="remaining">${seats} seats left</span></div>
-      <button data-bus-id="${escapeHtml(bus.busId)}" type="button" ${seats === 0 ? 'disabled' : ''}>${seats === 0 ? 'Fully reserved' : 'Choose seats'} <span aria-hidden="true">→</span></button>
-    </article>`;
-  }).join('') : '<p class="empty-state">No services match these details. Try another route or date.</p>';
-}
+        return `${year}-${month}-${day}`;
 
-function seatList(bus) {
-  return bus.seatLayout;
-}
-
-function renderPassengerFields() {
-  const container = document.querySelector('#passenger-fields');
-  if (!state.selectedBus || state.selectedSeats.size === 0) {
-    container.innerHTML = '<p class="empty-state">Choose one or more seats to enter passenger details.</p>';
-    return;
-  }
-  const selectedSeats = seatList(state.selectedBus).filter(seat => state.selectedSeats.has(seat));
-  container.innerHTML = selectedSeats.map((seat, index) => {
-    const details = state.passengerDetails.get(seat) || { name: '', age: '', gender: '' };
-    const safeSeat = escapeHtml(seat);
-    return `<fieldset class="passenger-group">
-      <legend>Passenger ${index + 1} · Seat ${safeSeat}</legend>
-      <label for="passenger-name-${safeSeat}">Full name</label>
-      <input id="passenger-name-${safeSeat}" data-passenger-seat="${safeSeat}" data-passenger-field="name" autocomplete="off" value="${escapeHtml(details.name)}" required>
-      <label for="passenger-age-${safeSeat}">Age</label>
-      <input id="passenger-age-${safeSeat}" data-passenger-seat="${safeSeat}" data-passenger-field="age" type="number" min="1" max="120" value="${escapeHtml(details.age)}" required>
-      <label for="passenger-gender-${safeSeat}">Gender</label>
-      <select id="passenger-gender-${safeSeat}" data-passenger-seat="${safeSeat}" data-passenger-field="gender" required>
-        <option value="">Select</option><option ${details.gender === 'Female' ? 'selected' : ''}>Female</option><option ${details.gender === 'Male' ? 'selected' : ''}>Male</option><option ${details.gender === 'Non-binary' ? 'selected' : ''}>Non-binary</option>
-      </select>
-    </fieldset>`;
-  }).join('');
-}
-
-function renderSeats() {
-  const map = document.querySelector('#seat-map');
-  const button = document.querySelector('#confirm-booking');
-  const summary = document.querySelector('#fare-summary');
-  const service = document.querySelector('#selected-service');
-  const bus = state.selectedBus;
-  if (!bus) {
-    map.innerHTML = '';
-    map.style.setProperty('--seat-columns', 4);
-    service.textContent = 'Select a bus to view its seat map.';
-    summary.innerHTML = '<p class="summary-placeholder">Your itemized fare will appear here.</p>';
-    button.disabled = true;
-    renderPassengerFields();
-    return;
-  }
-
-  const date = document.querySelector('#journey-date').value || localDate(1);
-  const reserved = bookedSeats(bus.busId, date);
-  const seats = seatList(bus);
-  map.style.setProperty('--seat-columns', bus.seatColumns);
-  service.textContent = `${bus.origin} to ${bus.destination} · ${date} · ${remainingSeats(bus, date)} seats remaining`;
-  map.innerHTML = seats.map(seat => {
-    const unavailable = !bus.initialAvailableSeats.includes(seat) || reserved.includes(seat);
-    const selected = state.selectedSeats.has(seat);
-    const className = unavailable ? 'reserved' : selected ? 'chosen' : 'open';
-    return `<button class="seat-button ${className}" type="button" data-seat="${escapeHtml(seat)}" aria-pressed="${selected}" aria-label="Seat ${escapeHtml(seat)}${unavailable ? ', reserved' : selected ? ', selected' : ', available'}" ${unavailable ? 'disabled' : ''}>${escapeHtml(seat)}</button>`;
-  }).join('');
-  const total = state.selectedSeats.size * bus.fare;
-  summary.innerHTML = `<div class="fare-row"><span>Seats (${state.selectedSeats.size})</span><span>${formatFare(total)}</span></div>
-    <div class="fare-row fare-total"><strong>Total</strong><strong>${formatFare(total)}</strong></div>`;
-  button.disabled = state.selectedSeats.size === 0;
-  renderPassengerFields();
-}
-
-function renderBookings() {
-  const history = document.querySelector('#booking-history');
-  if (state.bookings.length === 0) {
-    history.innerHTML = `<p class="empty-state">${state.storageNotice || 'No saved bookings yet. Your confirmed trips will appear here.'}</p>`;
-    return;
-  }
-  history.innerHTML = state.bookings.slice().reverse().map(booking => `<article class="booking-card">
-    <div><p class="eyebrow">${escapeHtml(booking.reference)}</p><h3>${escapeHtml(booking.origin)} <span aria-hidden="true">→</span> ${escapeHtml(booking.destination)}</h3>
-    <p>${escapeHtml(booking.operator)} · ${escapeHtml(booking.journeyDate)} · ${escapeHtml(booking.departure)}</p>
-    <p>Seats ${booking.seats.map(escapeHtml).join(', ')} · Total ${formatFare(booking.total)}</p>
-    ${Array.isArray(booking.passengers) ? `<p>${booking.passengers.map(passenger => `${escapeHtml(passenger.seat)}: ${escapeHtml(passenger.name)} (${escapeHtml(passenger.age)})`).join(' · ')}</p>` : ''}</div>
-    <button class="cancel-button" type="button" data-cancel-ref="${escapeHtml(booking.reference)}">Cancel booking</button>
-  </article>`).join('');
-}
-
-function selectBus(busId) {
-  state.selectedBus = state.buses.find(bus => bus.busId === busId) || null;
-  state.selectedSeats.clear();
-  state.passengerDetails.clear();
-  setMessage('#booking-message');
-  setMessage('#seat-message');
-  renderSeats();
-  document.querySelector('#booking').scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function confirmBooking(event) {
-  event.preventDefault();
-  const form = event.currentTarget;
-  if (!state.selectedBus || state.selectedSeats.size === 0) {
-    setMessage('#booking-message', 'Choose at least one available seat before confirming.');
-    return;
-  }
-  if (!form.reportValidity()) return;
-  const date = document.querySelector('#journey-date').value;
-  if (date < localDate()) {
-    setMessage('#booking-message', 'Choose a future journey date.');
-    return;
-  }
-  const reserved = bookedSeats(state.selectedBus.busId, date);
-  if ([...state.selectedSeats].some(seat => reserved.includes(seat))) {
-    state.selectedSeats.clear();
-    renderSeats();
-    setMessage('#booking-message', 'One or more selected seats are no longer available. Please choose again.');
-    return;
-  }
-  const booking = {
-    reference: `RR-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
-    busId: state.selectedBus.busId,
-    operator: state.selectedBus.operator,
-    origin: state.selectedBus.origin,
-    destination: state.selectedBus.destination,
-    journeyDate: date,
-    departure: state.selectedBus.departure,
-    seats: [...state.selectedSeats],
-    fare: state.selectedBus.fare,
-    total: state.selectedSeats.size * state.selectedBus.fare,
-    passengers: seatList(state.selectedBus).filter(seat => state.selectedSeats.has(seat)).map(seat => {
-      const details = state.passengerDetails.get(seat);
-      return { seat, name: details.name.trim(), age: Number(details.age), gender: details.gender };
-    }),
-    contact: {
-      mobile: document.querySelector('#mobile').value,
-      email: document.querySelector('#email').value.trim()
     }
-  };
-  state.bookings.push(booking);
-  if (!saveBookings()) {
-    state.bookings.pop();
-    return;
-  }
-  document.querySelector('#confirmation').innerHTML = `<div class="confirmation-panel"><p class="eyebrow">Booking confirmed · ${escapeHtml(booking.reference)}</p><h2>${escapeHtml(booking.origin)} to ${escapeHtml(booking.destination)}</h2><p>${escapeHtml(booking.operator)} · ${escapeHtml(booking.journeyDate)} · Departure ${escapeHtml(booking.departure)}</p><p>Seats ${booking.seats.map(escapeHtml).join(', ')} · Total ${formatFare(booking.total)}</p><p>${booking.passengers.map(passenger => `${escapeHtml(passenger.seat)}: ${escapeHtml(passenger.name)} (${escapeHtml(passenger.age)})`).join(' · ')}</p><p class="demo-note">Demonstration only. This is not a real ticket.</p></div>`;
-  setMessage('#booking-message', 'Your demonstration booking has been saved in this browser.');
-  state.selectedSeats.clear();
-  state.passengerDetails.clear();
-  form.reset();
-  renderSeats();
-  renderBookings();
-  renderBusList();
-  document.querySelector('#confirmation').scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
+ 
+    function today() {
 
-function cancelBooking(reference) {
-  const booking = state.bookings.find(item => item.reference === reference);
-  if (!booking || !window.confirm(`Cancel booking ${reference}? The seats will become available again in this browser.`)) return;
-  state.bookings = state.bookings.filter(item => item.reference !== reference);
-  if (!saveBookings()) {
-    state.bookings.push(booking);
-    return;
-  }
-  renderBookings();
-  renderBusList();
-  renderSeats();
-}
+        return localDateString(new Date());
 
-async function startApp() {
-  const target = document.querySelector('#bus-results');
-  target.innerHTML = '<p class="loading-state">Loading fictional services…</p>';
-  try {
-    const dataUrl = new URL('data/buses.json', document.baseURI);
-    const response = await fetch(dataUrl, { cache: 'no-store' });
-    if (!response.ok) throw new Error(`Bus data request returned ${response.status}.`);
-    const data = await response.json();
-    if (!Array.isArray(data.services) || data.services.length === 0 || data.services.some(bus => !bus.busId || !bus.operator || !bus.origin?.city || !bus.destination?.city || !Number.isFinite(bus.baseFare))) {
-      throw new Error('Bus data has an unexpected format.');
     }
-    state.currency = data.currency || 'INR';
-    state.disclaimer = data.disclaimer || '';
-    state.defaultJourneyDate = data.defaultDemoJourneyDate;
-    state.buses = data.services.map(normalizeService);
-    populateLocations(data.cities);
-    document.querySelector('#data-disclaimer').textContent = state.disclaimer;
-    state.bookings = readBookings();
-    renderBusList();
-    renderBookings();
-    renderSeats();
-    window.routerideApp = { setBuses(next) { state.buses = next; renderBusList(); } };
-  } catch (error) {
-    target.innerHTML = '<p class="empty-state error-state">Bus services could not be loaded. Run this site through an HTTP server (such as VS Code Live Server); browsers block the JSON request when the page is opened as a local file.</p>';
-    document.querySelector('#result-count').textContent = 'Data unavailable';
-    console.error('RouteRide bus data could not be loaded:', error);
-  }
-}
+ 
+    function setDefaultDate() {
 
-document.addEventListener('DOMContentLoaded', () => {
-  state.search = null;
-  document.querySelector('#search-form').addEventListener('submit', event => {
-    event.preventDefault();
-    const origin = document.querySelector('#origin').value;
-    const destination = document.querySelector('#destination').value;
-    const date = document.querySelector('#journey-date').value;
-    if (!origin || !destination || !date) {
-      setMessage('#search-message', 'Select an origin, destination and journey date.');
-      return;
+        const candidate = "2026-12-18";
+
+        let defaultDate = candidate > today() ? candidate : "";
+
+        if (!defaultDate) {
+
+            const next = new Date();
+
+            next.setDate(next.getDate() + 1);
+
+            defaultDate = localDateString(next);
+
+        }
+
+        dateInput.value = defaultDate;
+
+        dateInput.min = localDateString(new Date(Date.now() + 86400000));
+
     }
-    if (origin === destination) {
-      setMessage('#search-message', 'Origin and destination must be different cities.');
-      return;
+
+    function replaceOptions(select, placeholder, values, selectedValue = "") {
+
+        select.replaceChildren(new Option(placeholder, ""));
+
+        values.forEach(value => select.add(new Option(value, value)));
+
+        select.value = values.includes(selectedValue) ? selectedValue : "";
+
     }
-    if (date < localDate()) {
-      setMessage('#search-message', 'Journey date cannot be in the past.');
-      return;
+
+    function populateRouteOptions() {
+
+        const origins = [...new Set(buses.map(bus => bus.from))].sort();
+
+        const destinations = [...new Set(buses.map(bus => bus.to))].sort();
+
+        replaceOptions(fromInput, "Select Origin", origins);
+
+        replaceOptions(toInput, "Select Destination", destinations);
+
+        fromInput.addEventListener("change", () => {
+
+            const availableDestinations = [...new Set(buses
+
+                .filter(bus => bus.from === fromInput.value)
+
+                .map(bus => bus.to))].sort();
+
+            replaceOptions(toInput, "Select Destination", availableDestinations, toInput.value);
+
+        });
+
     }
-    state.search = { origin, destination, date };
-    setMessage('#search-message');
-    state.selectedBus = null;
-    state.selectedSeats.clear();
-    state.passengerDetails.clear();
-    setMessage('#booking-message');
-    renderBusList();
-    renderSeats();
-    document.querySelector('#bus-search').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-  document.querySelector('#bus-results').addEventListener('click', event => {
-    const button = event.target.closest('[data-bus-id]');
-    if (button && !button.disabled) selectBus(button.dataset.busId);
-  });
-  document.querySelector('#journey-date').addEventListener('change', () => {
-    if (state.selectedBus) {
-      state.selectedSeats.clear();
-      state.passengerDetails.clear();
-      renderSeats();
+ 
+    function setMessage(text, type = "error") {
+
+        searchMessage.textContent = text;
+
+        searchMessage.dataset.type = type;
+
     }
-    renderBusList();
-  });
-  document.querySelector('#seat-map').addEventListener('click', event => {
-    const button = event.target.closest('[data-seat]');
-    if (!button || button.disabled) return;
-    const seat = button.dataset.seat;
-    if (state.selectedSeats.has(seat)) {
-      state.selectedSeats.delete(seat);
-      state.passengerDetails.delete(seat);
-    } else {
-      state.selectedSeats.add(seat);
-      state.passengerDetails.set(seat, { name: '', age: '', gender: '' });
+ 
+    async function loadBuses() {
+
+        try {
+
+            const response = await fetch("data/buses.json", { cache: "no-store" });
+
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+            const data = await response.json();
+
+            if (!Array.isArray(data) || data.length < 6) {
+
+                throw new Error("Bus schedule is missing or malformed");
+
+            }
+
+            buses = data.filter(bus =>
+
+                typeof bus.id === "string" && typeof bus.name === "string" &&
+
+                typeof bus.from === "string" && typeof bus.to === "string" &&
+
+                Number.isInteger(bus.totalSeats) && Array.isArray(bus.bookedSeats)
+
+            );
+
+            if (buses.length < 6) throw new Error("Bus schedule validation failed");
+
+            populateRouteOptions();
+
+            if (window.RouteRideTelemetry) window.RouteRideTelemetry.event("buses_loaded", { count: buses.length });
+
+            renderDirectory(buses);
+
+        } catch (error) {
+
+            buses = [];
+
+            setMessage("Unable to load the bus schedule. Please refresh and try again.");
+
+            busList.replaceChildren();
+
+            if (window.RouteRideTelemetry) window.RouteRideTelemetry.error(error);
+
+        }
+
     }
-    setMessage('#seat-message');
-    renderSeats();
-  });
-  document.querySelector('#passenger-fields').addEventListener('input', event => {
-    const input = event.target.closest('[data-passenger-seat]');
-    if (!input) return;
-    const details = state.passengerDetails.get(input.dataset.passengerSeat);
-    if (details) details[input.dataset.passengerField] = input.value;
-  });
-  document.querySelector('#passenger-fields').addEventListener('change', event => {
-    const input = event.target.closest('[data-passenger-seat]');
-    if (!input) return;
-    const details = state.passengerDetails.get(input.dataset.passengerSeat);
-    if (details) details[input.dataset.passengerField] = input.value;
-  });
-  document.querySelector('#passenger-form').addEventListener('submit', confirmBooking);
-  document.querySelector('#booking-history').addEventListener('click', event => {
-    const button = event.target.closest('[data-cancel-ref]');
-    if (button) cancelBooking(button.dataset.cancelRef);
-  });
-  startApp();
-});
+ 
+    function createTextElement(tag, className, text) {
+
+        const element = document.createElement(tag);
+
+        if (className) element.className = className;
+
+        element.textContent = text;
+
+        return element;
+
+    }
+ 
+    function renderDirectory(list) {
+
+        busList.replaceChildren();
+
+        if (list.length === 0) {
+
+            const empty = createTextElement("div", "empty-state", "No buses available for this route and date.");
+
+            const edit = createTextElement("button", "btn secondary-btn", "Edit Search");
+
+            edit.type = "button";
+
+            edit.addEventListener("click", () => document.getElementById("search").scrollIntoView());
+
+            empty.appendChild(edit);
+
+            busList.appendChild(empty);
+
+            return;
+
+        }
+ 
+        list.forEach(bus => {
+
+            const card = document.createElement("article");
+
+            card.className = "bus-card";
+
+            card.dataset.busId = bus.id;
+ 
+            card.appendChild(createTextElement("p", "bus-operator", bus.name));
+
+            card.appendChild(createTextElement("h3", "", `${bus.from} to ${bus.to}`));
+
+            card.appendChild(createTextElement("p", "bus-type", bus.type));
+ 
+            const rating = Number(bus.rating) || 0;
+
+            const reviewCount = Number(bus.reviewCount) || 0;
+
+            const ratingRow = document.createElement("div");
+
+            ratingRow.className = "rating-row";
+
+            ratingRow.innerHTML = `<span class="stars" aria-label="${rating.toFixed(1)} out of 5 stars">★★★★★</span><strong>${rating ? rating.toFixed(1) : "New"}</strong><span>(${reviewCount} reviews)</span>`;
+
+            card.appendChild(ratingRow);
+ 
+            const guarantee = document.createElement("p");
+
+            guarantee.className = "on-time-guarantee";
+
+            guarantee.textContent = `✓ ${Number(bus.onTimePercent) || 0}% on-time · ${bus.onTimeGuaranteed ? "On-time guarantee" : "Scheduled service"}`;
+
+            card.appendChild(guarantee);
+ 
+            const times = document.createElement("div");
+
+            times.className = "journey-times";
+
+            times.appendChild(createTextElement("span", "", `${bus.departure} Departure`));
+
+            times.appendChild(createTextElement("span", "", `${bus.arrival} Arrival`));
+
+            card.appendChild(times);
+ 
+            card.appendChild(createTextElement("p", "journey-duration", `Duration: ${bus.duration}`));
+ 
+            if (Array.isArray(bus.boardingPoints) && Array.isArray(bus.dropPoints)) {
+
+                const routePoints = document.createElement("details");
+
+                routePoints.className = "route-points";
+
+                const routeSummary = document.createElement("summary");
+
+                routeSummary.textContent = `Route stops (${bus.boardingPoints.length} boarding / ${bus.dropPoints.length} drop-off)`;
+
+                routePoints.appendChild(routeSummary);
+ 
+                const boarding = document.createElement("p");
+
+                const boardingStrong = document.createElement("strong");
+
+                boardingStrong.textContent = "Boarding: ";
+
+                boarding.append(boardingStrong, document.createTextNode(bus.boardingPoints.join(" · ")));
+ 
+                const dropping = document.createElement("p");
+
+                const droppingStrong = document.createElement("strong");
+
+                droppingStrong.textContent = "Drop-off: ";
+
+                dropping.append(droppingStrong, document.createTextNode(bus.dropPoints.join(" · ")));
+ 
+                routePoints.append(boarding, dropping);
+
+                card.appendChild(routePoints);
+
+            }
+ 
+            const available = window.RouteRideBooking
+
+                ? window.RouteRideBooking.availableSeats(bus, dateInput.value)
+
+                : bus.totalSeats - bus.bookedSeats.length;
+
+            card.appendChild(createTextElement("p", "available-seats", `${available} seats available`));
+
+            card.appendChild(createTextElement("p", "price", `₹${bus.price} / seat`));
+ 
+            const button = createTextElement("button", "btn", "Select Seats");
+
+            button.type = "button";
+
+            button.disabled = available <= 0;
+
+            button.addEventListener("click", () => {
+
+                if (window.RouteRideBooking) {
+
+                    window.RouteRideBooking.openSeatSelection(bus, dateInput.value);
+
+                }
+
+            });
+
+            card.appendChild(button);
+
+            busList.appendChild(card);
+
+        });
+
+    }
+ 
+    function validateSearch() {
+
+        const from = fromInput.value;
+
+        const to = toInput.value;
+
+        const date = dateInput.value;
+ 
+        if (!from || !to || !date) {
+
+            setMessage("Select an origin, destination, and journey date.");
+
+            return false;
+
+        }
+
+        if (from === to) {
+
+            fromInput.setAttribute("aria-invalid", "true");
+
+            toInput.setAttribute("aria-invalid", "true");
+
+            setMessage("Origin and destination cannot be the same.");
+
+            return false;
+
+        }
+
+        fromInput.removeAttribute("aria-invalid");
+
+        toInput.removeAttribute("aria-invalid");
+
+        if (!date || date <= today()) {
+
+            dateInput.setAttribute("aria-invalid", "true");
+
+            setMessage("Journey date must be later than today's date.");
+
+            return false;
+
+        }
+
+        dateInput.removeAttribute("aria-invalid");
+
+        return true;
+
+    }
+ 
+    function sortBuses(list) {
+
+        const sorted = [...list];
+
+        const sort = sortInput?.value || "default";
+
+        if (sort === "ac") sorted.sort((a, b) => {
+
+            const aAc = a.type.includes("AC") && !a.type.includes("Non-AC") ? 1 : 0;
+
+            const bAc = b.type.includes("AC") && !b.type.includes("Non-AC") ? 1 : 0;
+
+            return bAc - aAc;
+
+        });
+
+        if (sort === "non-ac") sorted.sort((a, b) => {
+
+            const aNonAc = a.type.includes("Non-AC") ? 1 : 0;
+
+            const bNonAc = b.type.includes("Non-AC") ? 1 : 0;
+
+            return bNonAc - aNonAc;
+
+        });
+
+        if (sort === "fare-low") sorted.sort((a, b) => a.price - b.price);
+
+        if (sort === "rating") sorted.sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+
+        return sorted;
+
+    }
+ 
+    searchForm.addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        if (!validateSearch()) {
+
+            busList.replaceChildren();
+
+            return;
+
+        }
+
+        const matches = sortBuses(buses.filter(bus => bus.from === fromInput.value && bus.to === toInput.value));
+
+        setMessage(matches.length ? `${matches.length} bus(es) found for ${dateInput.value}.` : "No buses available for this route and date.", matches.length ? "success" : "error");
+
+        renderDirectory(matches);
+
+        if (window.RouteRideTelemetry) window.RouteRideTelemetry.event("bus_search", { count: matches.length });
+
+    });
+ 
+    sortInput?.addEventListener("change", () => {
+
+        const visibleCards = fromInput.value && toInput.value
+
+            ? buses.filter(bus => bus.from === fromInput.value && bus.to === toInput.value)
+
+            : buses;
+
+        renderDirectory(sortBuses(visibleCards));
+
+    });
+ 
+    function refreshBusDirectory() {
+
+        const visibleCards = fromInput.value && toInput.value
+
+            ? buses.filter(bus => bus.from === fromInput.value && bus.to === toInput.value)
+
+            : buses;
+
+        renderDirectory(sortBuses(visibleCards));
+
+    }
+ 
+    window.RouteRideApp = {
+
+        buses: () => buses,
+
+        renderDirectory,
+
+        refreshBusDirectory,
+
+        loadBuses,
+
+        validateSearch
+
+    };
+ 
+    setDefaultDate();
+
+    loadBuses();
+
+})();
+
+ 
