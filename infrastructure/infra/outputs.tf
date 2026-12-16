@@ -26,11 +26,6 @@ output "account_id" {
   value = var.account_id
 }
 
-output "github_role_arn" {
-  value       = data.aws_iam_role.existing_github.arn
-  description = "Set this as the AWS_ROLE_ARN GitHub repository variable."
-}
-
 output "github_oidc_provider_arn" {
   value       = local.github_oidc_provider_arn
   description = "Account-level GitHub Actions OIDC provider trusted by the deployment role."

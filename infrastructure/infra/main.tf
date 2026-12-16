@@ -79,10 +79,6 @@ data "aws_iam_instance_profile" "existing_ec2" {
   name = "c2c-${var.team_name}-ec2"
 }
 
-data "aws_iam_role" "existing_github" {
-  name = "c2c-${var.team_name}-github"
-}
-
 resource "aws_instance" "routeride" {
   ami                         = data.aws_ami.amazon_linux.id
   instance_type               = var.instance_type

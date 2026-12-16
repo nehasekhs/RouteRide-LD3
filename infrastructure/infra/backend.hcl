@@ -1,4 +1,4 @@
-bucket  = "routeride-tfstate-p09-2026"
+bucket  = "routeride-tfstate-routeride-team3"
 key     = "routeride/workload/terraform.tfstate"
 region  = "ap-south-1"
 encrypt = true

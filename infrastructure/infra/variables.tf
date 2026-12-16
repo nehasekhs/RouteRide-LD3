@@ -38,7 +38,7 @@ variable "team_name" {
 variable "github_repo" {
   type        = string
   description = "GitHub owner/repository identifier."
-  default     = "sanjaikumarpk/LD3DEMO"
+  default     = "nehasekhs/RouteRide-LD3"
 
   validation {
     condition     = can(regex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", var.github_repo))
