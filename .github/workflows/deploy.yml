@@ -1,57 +1,416 @@
+
+
 name: Deploy RouteRide v2.0.1 Recovery
+ 
 on:
+
   push:
+
     branches: [main]
+
+  workflow_dispatch:
+ 
 permissions:
+
   contents: read
+
   id-token: write
+ 
+concurrency:
+
+  group: routeride-production-deployment
+
+  cancel-in-progress: false
+ 
 jobs:
+
   recovery:
+
     runs-on: ubuntu-24.04
+
+    timeout-minutes: 40
+ 
+    env:
+
+      AWS_DEFAULT_REGION: ap-south-1
+
+      EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+
+      RECOVERY_BUCKET: ${{ vars.RECOVERY_BUCKET }}
+
+      EVIDENCE_BUCKET: ${{ vars.EVIDENCE_BUCKET }}
+
+      RELEASE_VERSION: v2.0.1
+ 
     steps:
-      - uses: actions/checkout@v4
+ 
+      # 1. Checkout source code
+
+      - name: Checkout source code
+
+        uses: actions/checkout@v4
+ 
+      # 2. Authenticate with AWS
+
       - name: Configure AWS credentials
+
         uses: aws-actions/configure-aws-credentials@v4
+
         with:
+
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+
           aws-region: ap-south-1
-      - uses: actions/setup-node@v4
-        with: { node-version: "20" }
+ 
+      # 3. Validate repository variables
+
+      - name: Validate deployment configuration
+
+        run: |
+
+          set -euo pipefail
+ 
+          test -n "$EC2_INSTANCE_ID"
+
+          test -n "$RECOVERY_BUCKET"
+
+          test -n "$EVIDENCE_BUCKET"
+ 
+          aws sts get-caller-identity
+ 
+      # 4. Resolve current EC2 public DNS automatically
+
+      - name: Resolve EC2 website URL
+
+        run: |
+
+          set -euo pipefail
+ 
+          PUBLIC_DNS=$(aws ec2 describe-instances \
+
+            --instance-ids "$EC2_INSTANCE_ID" \
+
+            --query "Reservations[0].Instances[0].PublicDnsName" \
+
+            --output text)
+ 
+          if [ -z "$PUBLIC_DNS" ] || [ "$PUBLIC_DNS" = "None" ]; then
+
+            echo "ERROR: EC2 public DNS is unavailable"
+
+            exit 1
+
+          fi
+ 
+          echo "DEPLOY_URL=http://$PUBLIC_DNS" >> "$GITHUB_ENV"
+
+          echo "Website URL: http://$PUBLIC_DNS"
+ 
+      # 5. Wait for EC2 and SSM readiness
+
+      - name: Wait for SSM Agent
+
+        run: |
+
+          set -euo pipefail
+ 
+          for attempt in $(seq 1 40); do
+ 
+            STATUS=$(aws ssm describe-instance-information \
+
+              --filters "Key=InstanceIds,Values=$EC2_INSTANCE_ID" \
+
+              --query "InstanceInformationList[0].PingStatus" \
+
+              --output text)
+ 
+            echo "Attempt $attempt - SSM status: $STATUS"
+ 
+            if [ "$STATUS" = "Online" ]; then
+
+              echo "EC2 is ready for automated deployment"
+
+              exit 0
+
+            fi
+ 
+            sleep 15
+
+          done
+ 
+          echo "ERROR: SSM Agent is not Online"
+
+          exit 1
+ 
+      # 6. Configure Node.js
+
+      - name: Setup Node.js
+
+        uses: actions/setup-node@v4
+
+        with:
+
+          node-version: "20"
+ 
       - name: Install browser test dependencies
-        run: npm install --no-save --package-lock=false @playwright/test@1.55.0
+
+        run: |
+
+          npm install --no-save --package-lock=false \
+
+            @playwright/test@1.55.0
+ 
+      # 7. Validate JavaScript and JSON
+
       - name: Validate JavaScript
-        run: find js -name '*.js' -print0 | xargs -0 -n1 node --check
+
+        run: |
+
+          find js -name '*.js' -print0 | \
+
+            xargs -0 -n1 node --check
+ 
       - name: Validate JSON
-        run: node -e 'const fs = require("fs"); JSON.parse(fs.readFileSync("data/buses.json", "utf8"));'
-      - run: npx playwright install --with-deps chromium
-      - run: npx playwright test
-      - run: zip -r routeride-v2.0.1.zip index.html assets css js data
+
+        run: |
+
+          node -e 'const fs = require("fs"); JSON.parse(fs.readFileSync("data/buses.json", "utf8"));'
+ 
+      # 8. Run pre-deployment browser tests
+
+      - name: Install Chromium
+
+        run: npx playwright install --with-deps chromium
+ 
+      - name: Run local browser tests
+
+        run: npx playwright test
+ 
+      # 9. Package the application
+
+      - name: Create release artifact
+
+        run: |
+
+          zip -r routeride-v2.0.1.zip \
+
+            index.html assets css js data
+ 
+          unzip -t routeride-v2.0.1.zip
+ 
+      # 10. Upload application to S3
+
       - name: Upload verified artifact
-        env:
-          AWS_DEFAULT_REGION: ${{ vars.AWS_DEFAULT_REGION }}
-          RECOVERY_BUCKET: ${{ vars.RECOVERY_BUCKET }}
+
         run: |
-          test -n "$AWS_DEFAULT_REGION" || { echo "Missing variable: AWS_DEFAULT_REGION"; exit 1; }
-          test -n "$RECOVERY_BUCKET" || { echo "Missing variable: RECOVERY_BUCKET"; exit 1; }
-          aws s3 cp routeride-v2.0.1.zip "s3://$RECOVERY_BUCKET/releases/v2.0.1/routeride-v2.0.1.zip"
+
+          set -euo pipefail
+ 
+          aws s3 cp routeride-v2.0.1.zip \
+
+            "s3://$RECOVERY_BUCKET/releases/$RELEASE_VERSION/routeride-v2.0.1.zip"
+ 
+      # 11. Deploy application automatically
+
+      - name: Deploy recovery artifact to EC2
+
+        run: |
+
+          set -euo pipefail
+ 
+          ARTIFACT="s3://$RECOVERY_BUCKET/releases/$RELEASE_VERSION/routeride-v2.0.1.zip"
+ 
+          PARAMETERS=$(jq -n --arg artifact "$ARTIFACT" '{
+
+            commands: [
+
+              "set -eu",
+
+              "cloud-init status --wait",
+
+              "test -f /var/lib/routeride-bootstrap-complete",
+
+              "mkdir -p /var/www/routeride/current",
+
+              ("aws s3 cp " + $artifact + " /tmp/routeride-v2.0.1.zip --region ap-south-1"),
+
+              "unzip -t /tmp/routeride-v2.0.1.zip",
+
+              "unzip -o /tmp/routeride-v2.0.1.zip -d /var/www/routeride/current/",
+
+              "chmod -R a+rX /var/www/routeride/current",
+
+              "test -s /var/www/routeride/current/index.html",
+
+              "nginx -t",
+
+              "systemctl enable nginx",
+
+              "systemctl restart nginx",
+
+              "curl --fail --max-time 10 http://localhost/health",
+
+              "curl --fail --max-time 10 http://localhost/",
+
+              "echo RouteRide deployment completed successfully"
+
+            ]
+
+          }')
+ 
+          COMMAND_ID=$(aws ssm send-command \
+
+            --instance-ids "$EC2_INSTANCE_ID" \
+
+            --document-name "AWS-RunShellScript" \
+
+            --parameters "$PARAMETERS" \
+
+            --query "Command.CommandId" \
+
+            --output text)
+ 
+          echo "SSM Command ID: $COMMAND_ID"
+ 
+          echo "SSM_COMMAND_ID=$COMMAND_ID" >> "$GITHUB_ENV"
+ 
+          for attempt in $(seq 1 60); do
+ 
+            STATUS=$(aws ssm get-command-invocation \
+
+              --command-id "$COMMAND_ID" \
+
+              --instance-id "$EC2_INSTANCE_ID" \
+
+              --query "Status" \
+
+              --output text 2>/dev/null || true)
+ 
+            echo "Deployment status: $STATUS"
+ 
+            case "$STATUS" in
+
+              Success)
+
+                aws ssm get-command-invocation \
+
+                  --command-id "$COMMAND_ID" \
+
+                  --instance-id "$EC2_INSTANCE_ID" \
+
+                  --query "StandardOutputContent" \
+
+                  --output text
+
+                exit 0
+
+                ;;
+ 
+              Failed|Cancelled|TimedOut|Cancelling)
+
+                aws ssm get-command-invocation \
+
+                  --command-id "$COMMAND_ID" \
+
+                  --instance-id "$EC2_INSTANCE_ID" \
+
+                  --output json
+
+                exit 1
+
+                ;;
+
+            esac
+ 
+            sleep 10
+
+          done
+ 
+          echo "Deployment verification timed out"
+
+          exit 1
+ 
+      # 12. Verify infrastructure health
+
+      - name: Verify infrastructure health
+
+        run: |
+
+          curl --fail --show-error \
+
+            --connect-timeout 5 \
+
+            --max-time 15 \
+
+            --retry 3 \
+
+            "$DEPLOY_URL/health"
+ 
+      # 13. Verify deployed application
+
       - name: Verify HTTP
-        env:
-          ROUTERIDE_URL: ${{ vars.ROUTERIDE_URL }}
+
         run: |
-          test -n "$ROUTERIDE_URL" || { echo "Missing variable: ROUTERIDE_URL"; exit 1; }
-          curl --fail --head "$ROUTERIDE_URL/"
+
+          curl --fail --show-error \
+
+            --connect-timeout 5 \
+
+            --max-time 15 \
+
+            --retry 3 \
+
+            "$DEPLOY_URL/" \
+
+            -o deployed-index.html
+ 
+          test -s deployed-index.html
+ 
+          echo "RouteRide HTTP verification successful"
+ 
+      # 14. Verify application through browser
+
       - name: Verify browser recovery
-        env:
-          ROUTERIDE_URL: ${{ vars.ROUTERIDE_URL }}
+
         run: |
-          test -n "$ROUTERIDE_URL" || { echo "Missing variable: ROUTERIDE_URL"; exit 1; }
+
+          export ROUTERIDE_URL="$DEPLOY_URL"
+
           npx playwright test
+ 
+      # 15. Archive deployment evidence
+
       - name: Archive recovery evidence
+
         if: always()
+
         env:
-          AWS_DEFAULT_REGION: ${{ vars.AWS_DEFAULT_REGION }}
-          EVIDENCE_BUCKET: ${{ vars.EVIDENCE_BUCKET }}
+
+          JOB_STATUS: ${{ job.status }}
+
         run: |
+
           mkdir -p evidence/v2.0.1
-          printf 'commit=%s\nrelease=v2.0.1\nrun=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > evidence/v2.0.1/recovery.txt
-          test -z "$EVIDENCE_BUCKET" || aws s3 cp evidence/v2.0.1/recovery.txt "s3://$EVIDENCE_BUCKET/releases/v2.0.1/recovery.txt"
+ 
+          printf 'commit=%s\nrelease=%s\nrun=%s\ninstance=%s\nurl=%s\nstatus=%s\nssm_command=%s\n' \
+
+            "$GITHUB_SHA" \
+
+            "$RELEASE_VERSION" \
+
+            "$GITHUB_RUN_ID" \
+
+            "$EC2_INSTANCE_ID" \
+
+            "${DEPLOY_URL:-unavailable}" \
+
+            "$JOB_STATUS" \
+
+            "${SSM_COMMAND_ID:-not-executed}" \
+            > evidence/v2.0.1/recovery.txt
+
+          aws s3 cp evidence/v2.0.1/recovery.txt \
+
+            "s3://$EVIDENCE_BUCKET/releases/$RELEASE_VERSION/recovery.txt"
+
+ 
