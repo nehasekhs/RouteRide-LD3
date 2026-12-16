@@ -1,10 +1,7 @@
-node_modules/
-playwright-report/
-test-results/
-
-.env
-.env.*
-!.env.example
-
-*.zip
-.DS_Store
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!terraform.tfvars.example
+*.txt
