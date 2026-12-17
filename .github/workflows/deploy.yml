@@ -22,7 +22,7 @@ jobs:
     env:
       AWS_DEFAULT_REGION: ap-south-1
       AWS_REGION: ap-south-1
-      EC2_INSTANCE_ID: "i-0fc11b9d4184180bb"
+      EC2_INSTANCE_ID: "i-0b804f7f33a00a6ff"
       RELEASE_BUCKET: "routeride-releases-routeride-team2"
       RECOVERY_BUCKET: "routeride-recovery-routeride-team2"
       EVIDENCE_BUCKET: "routeride-evidence-routeride-team2"
