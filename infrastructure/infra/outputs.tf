@@ -3,7 +3,7 @@ output "ec2_instance_id" {
 }
 
 output "ec2_instance_profile_name" {
-  value = data.aws_iam_instance_profile.existing_ec2.name
+  value = aws_instance.routeride.iam_instance_profile
 }
 
 output "ec2_public_ip" {
