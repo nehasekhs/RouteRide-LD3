@@ -12,3 +12,61 @@ loki.write "local" {
     url = "http://loki:3100/loki/api/v1/push"
   }
 }
+
+otelcol.receiver.otlp "browser" {
+  http {
+    endpoint = "0.0.0.0:4318"
+
+    cors {
+      allowed_origins = ["http://127.0.0.1:4173", "http://localhost:4173"]
+    }
+  }
+
+  output {
+    metrics = [otelcol.exporter.prometheus.browser.input]
+    logs = [otelcol.processor.attributes.browser_logs.input]
+    traces = [otelcol.exporter.otlp.tempo.input]
+  }
+}
+
+otelcol.exporter.prometheus "browser" {
+  forward_to = [prometheus.remote_write.local.receiver]
+}
+
+prometheus.remote_write "local" {
+  endpoint {
+    url = "http://prometheus:9090/api/v1/write"
+  }
+}
+
+otelcol.processor.attributes "browser_logs" {
+  action {
+    key    = "loki.attribute.labels"
+    action = "insert"
+    value  = "event.name, event.domain, outcome"
+  }
+
+  action {
+    key    = "loki.resource.labels"
+    action = "insert"
+    value  = "service.name, service.version"
+  }
+
+  output {
+    logs = [otelcol.exporter.loki.browser.input]
+  }
+}
+
+otelcol.exporter.loki "browser" {
+  forward_to = [loki.write.local.receiver]
+}
+
+otelcol.exporter.otlp "tempo" {
+  client {
+    endpoint = "tempo:4317"
+
+    tls {
+      insecure = true
+    }
+  }
+}

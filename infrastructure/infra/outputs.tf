@@ -26,21 +26,6 @@ output "account_id" {
   value = var.account_id
 }
 
-output "github_oidc_provider_arn" {
-  value       = local.github_oidc_provider_arn
-  description = "Account-level GitHub Actions OIDC provider trusted by the deployment role."
-}
-
-output "github_repository_subject" {
-  value       = local.github_subject
-  description = "GitHub OIDC subject for the deployment role."
-}
-
-output "github_repository_url" {
-  value       = "https://github.com/${var.github_repo}"
-  description = "GitHub repository configured as the deployment OIDC trust source."
-}
-
 output "vpc_id" {
   value = aws_vpc.routeride.id
 }

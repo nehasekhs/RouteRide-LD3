@@ -1,7 +1,7 @@
 name: RouteRide PR Validation
 on:
   pull_request:
-    branches: [develop]
+    branches: [develop, main]
 permissions:
   contents: read
 jobs:
@@ -23,9 +23,12 @@ jobs:
         with:
           terraform_wrapper: false
       - name: Terraform format check
-        run: terraform fmt -check -recursive infra
-      - name: Terraform initialize and validate
-        working-directory: infra
+        run: terraform fmt -check -recursive infrastructure
+      - name: Validate bootstrap Terraform
+        working-directory: infrastructure/bootstrap
+        run: terraform init -backend=false && terraform validate
+      - name: Validate workload Terraform
+        working-directory: infrastructure/infra
         run: terraform init -backend=false && terraform validate
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
@@ -33,16 +36,19 @@ jobs:
         run: npm test
       - name: Package candidate
         if: success()
-        run: zip -r routeride-v1.0.0.zip index.html css js data
-      - uses: actions/upload-artifact@v4
+        run: zip -r routeride-candidate.zip index.html assets css js data
+      - name: Upload test results
         if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: playwright-results
           path: |
             playwright-report/
             test-results/
-      - uses: actions/upload-artifact@v4
+          if-no-files-found: ignore
+      - name: Upload candidate artifact
         if: success()
+        uses: actions/upload-artifact@v4
         with:
-          name: routeride-v1.0.0-candidate
-          path: routeride-v1.0.0.zip
+          name: routeride-candidate
+          path: routeride-candidate.zip
