@@ -1,414 +1,319 @@
 
-
 name: Deploy RouteRide v2.0.1 Recovery
- 
+
 on:
-
   push:
-
     branches: [main]
-
   workflow_dispatch:
- 
+
 permissions:
-
   contents: read
-
   id-token: write
- 
+
 concurrency:
-
   group: routeride-production-deployment
-
   cancel-in-progress: false
- 
+
 jobs:
-
   recovery:
-
     runs-on: ubuntu-24.04
-
     timeout-minutes: 40
- 
+
     env:
-
       AWS_DEFAULT_REGION: ap-south-1
-
+      AWS_REGION: ap-south-1
       EC2_INSTANCE_ID: "i-0fc11b9d4184180bb"
-
       RELEASE_BUCKET: "routeride-releases-routeride-team2"
-
       RECOVERY_BUCKET: "routeride-recovery-routeride-team2"
-
       EVIDENCE_BUCKET: "routeride-evidence-routeride-team2"
+      RELEASE_VERSION: "v2.0.1"
 
-      RELEASE_VERSION: v2.0.1
- 
     steps:
- 
+
       # 1. Checkout source code
-
       - name: Checkout source code
-
         uses: actions/checkout@v4
- 
-      # 2. Authenticate with AWS
 
+      # 2. Authenticate with AWS
       - name: Configure AWS credentials
         id: aws-credentials
-
         uses: aws-actions/configure-aws-credentials@v4
-
         with:
-
-          role-to-assume: "arn:aws:iam::868859238853:role/c2c-routeride-github"
-
+          role-to-assume: arn:aws:iam::868859238853:role/c2c-routeride-github
           aws-region: ap-south-1
- 
-      # 3. Validate repository variables
 
+      # 3. Validate deployment configuration
       - name: Validate deployment configuration
-
         run: |
-
           set -euo pipefail
- 
+
           test -n "$EC2_INSTANCE_ID"
-
           test -n "$RELEASE_BUCKET"
-
           test -n "$RECOVERY_BUCKET"
-
           test -n "$EVIDENCE_BUCKET"
- 
+
+          echo "AWS identity:"
           aws sts get-caller-identity
- 
-      # 4. Resolve current EC2 public DNS automatically
 
-      - name: Resolve EC2 website URL
-
-        run: |
-
-          set -euo pipefail
- 
-          PUBLIC_DNS=$(aws ec2 describe-instances \
-
+          echo "Validating EC2 instance:"
+          aws ec2 describe-instances \
             --instance-ids "$EC2_INSTANCE_ID" \
+            --query "Reservations[0].Instances[0].State.Name" \
+            --output text
 
+      # 4. Resolve EC2 public DNS
+      - name: Resolve EC2 website URL
+        run: |
+          set -euo pipefail
+
+          PUBLIC_DNS=$(aws ec2 describe-instances \
+            --instance-ids "$EC2_INSTANCE_ID" \
             --query "Reservations[0].Instances[0].PublicDnsName" \
-
             --output text)
- 
+
           if [ -z "$PUBLIC_DNS" ] || [ "$PUBLIC_DNS" = "None" ]; then
-
             echo "ERROR: EC2 public DNS is unavailable"
-
             exit 1
-
           fi
- 
+
           echo "DEPLOY_URL=http://$PUBLIC_DNS" >> "$GITHUB_ENV"
 
           echo "Website URL: http://$PUBLIC_DNS"
- 
-      # 5. Wait for EC2 and SSM readiness
 
+      # 5. Wait for SSM Agent readiness
       - name: Wait for SSM Agent
-
         run: |
-
           set -euo pipefail
- 
+
           for attempt in $(seq 1 40); do
- 
+
             STATUS=$(aws ssm describe-instance-information \
-
               --filters "Key=InstanceIds,Values=$EC2_INSTANCE_ID" \
-
               --query "InstanceInformationList[0].PingStatus" \
-
               --output text)
- 
+
             echo "Attempt $attempt - SSM status: $STATUS"
- 
+
             if [ "$STATUS" = "Online" ]; then
-
-              echo "EC2 is ready for automated deployment"
-
+              echo "EC2 is ready for deployment"
               exit 0
-
             fi
- 
+
             sleep 15
-
           done
- 
+
           echo "ERROR: SSM Agent is not Online"
-
           exit 1
- 
+
       # 6. Configure Node.js
-
       - name: Setup Node.js
-
         uses: actions/setup-node@v4
-
         with:
-
           node-version: "20"
-
           cache: npm
- 
+
+      # 7. Install dependencies
       - name: Install browser test dependencies
-
         run: npm ci
- 
-      # 7. Validate JavaScript and JSON
 
+      # 8. Validate JavaScript
       - name: Validate JavaScript
-
         run: npm run validate:js
- 
+
+      # 9. Validate JSON
       - name: Validate JSON
-
         run: npm run validate:json
- 
-      # 8. Run pre-deployment browser tests
 
+      # 10. Install Chromium
       - name: Install Chromium
-
         run: npx playwright install --with-deps chromium
- 
+
+      # 11. Run browser tests
       - name: Run local browser tests
-
         run: npm test
- 
-      # 9. Package the application
 
+      # 12. Package application
       - name: Create release artifact
-
         run: |
+          set -euo pipefail
+
+          test -s index.html
 
           zip -r routeride-v2.0.1.zip \
-
             index.html assets css js data
- 
+
           unzip -t routeride-v2.0.1.zip
- 
-      # 10. Upload application to S3
 
+          sha256sum routeride-v2.0.1.zip
+
+      # 13. Upload release artifact
       - name: Upload verified artifact
-
         run: |
-
           set -euo pipefail
- 
+
           aws s3 cp routeride-v2.0.1.zip \
+            "s3://$RELEASE_BUCKET/releases/$RELEASE_VERSION/routeride-v2.0.1.zip" \
+            --sse AES256
 
-            "s3://$RELEASE_BUCKET/releases/$RELEASE_VERSION/routeride-v2.0.1.zip"
- 
-      # 11. Deploy application automatically
+          echo "Release artifact uploaded successfully"
 
+      # 14. Deploy application through AWS SSM
       - name: Deploy recovery artifact to EC2
-
         run: |
-
           set -euo pipefail
- 
+
           ARTIFACT="s3://$RELEASE_BUCKET/releases/$RELEASE_VERSION/routeride-v2.0.1.zip"
- 
+
           PARAMETERS=$(jq -n --arg artifact "$ARTIFACT" '{
-
             commands: [
-
               "set -eu",
-
               "cloud-init status --wait",
-
               "test -f /var/lib/routeride-bootstrap-complete",
-
               "mkdir -p /var/www/routeride/current",
-
               ("aws s3 cp " + $artifact + " /tmp/routeride-v2.0.1.zip --region ap-south-1"),
-
               "unzip -t /tmp/routeride-v2.0.1.zip",
-
               "unzip -o /tmp/routeride-v2.0.1.zip -d /var/www/routeride/current/",
-
               "chmod -R a+rX /var/www/routeride/current",
-
               "test -s /var/www/routeride/current/index.html",
-
               "nginx -t",
-
               "systemctl enable nginx",
-
               "systemctl restart nginx",
-
               "curl --fail --max-time 10 http://localhost/health",
-
               "curl --fail --max-time 10 http://localhost/",
-
               "echo RouteRide deployment completed successfully"
-
             ]
-
           }')
- 
+
           COMMAND_ID=$(aws ssm send-command \
-
             --instance-ids "$EC2_INSTANCE_ID" \
-
             --document-name "AWS-RunShellScript" \
-
             --parameters "$PARAMETERS" \
-
             --query "Command.CommandId" \
-
             --output text)
- 
+
           echo "SSM Command ID: $COMMAND_ID"
- 
+
           echo "SSM_COMMAND_ID=$COMMAND_ID" >> "$GITHUB_ENV"
- 
+
           for attempt in $(seq 1 60); do
- 
+
             STATUS=$(aws ssm get-command-invocation \
-
               --command-id "$COMMAND_ID" \
-
               --instance-id "$EC2_INSTANCE_ID" \
-
               --query "Status" \
+              --output text 2>/dev/null || echo "Pending")
 
-              --output text 2>/dev/null || true)
- 
-            echo "Deployment status: $STATUS"
- 
+            echo "Deployment attempt $attempt - Status: $STATUS"
+
             case "$STATUS" in
 
               Success)
-
                 aws ssm get-command-invocation \
-
                   --command-id "$COMMAND_ID" \
-
                   --instance-id "$EC2_INSTANCE_ID" \
-
                   --query "StandardOutputContent" \
-
                   --output text
 
                 exit 0
-
                 ;;
- 
+
               Failed|Cancelled|TimedOut|Cancelling)
-
                 aws ssm get-command-invocation \
-
                   --command-id "$COMMAND_ID" \
-
                   --instance-id "$EC2_INSTANCE_ID" \
-
                   --output json
 
                 exit 1
-
                 ;;
 
             esac
- 
+
             sleep 10
-
           done
- 
-          echo "Deployment verification timed out"
 
+          echo "ERROR: Deployment verification timed out"
           exit 1
- 
-      # 12. Verify infrastructure health
 
+      # 15. Verify infrastructure health
       - name: Verify infrastructure health
-
         run: |
+          set -euo pipefail
 
           curl --fail --show-error \
-
             --connect-timeout 5 \
-
             --max-time 15 \
-
             --retry 3 \
-
             "$DEPLOY_URL/health"
- 
-      # 13. Verify deployed application
 
+      # 16. Verify deployed application
       - name: Verify HTTP
-
         run: |
+          set -euo pipefail
 
           curl --fail --show-error \
-
             --connect-timeout 5 \
-
             --max-time 15 \
-
             --retry 3 \
-
             "$DEPLOY_URL/" \
-
             -o deployed-index.html
- 
+
           test -s deployed-index.html
- 
+
           echo "RouteRide HTTP verification successful"
- 
-      # 14. Verify application through browser
 
+      # 17. Verify application through browser
       - name: Verify browser recovery
-
         run: |
+          set -euo pipefail
 
           export ROUTERIDE_URL="$DEPLOY_URL"
 
           npx playwright test
- 
-      # 15. Preserve verified release in recovery
 
+      # 18. Preserve verified release in recovery bucket
       - name: Copy verified release to recovery bucket
-
         if: success()
-
         run: |
-
           set -euo pipefail
 
           mkdir -p evidence/v2.0.1
 
-          artifact="s3://$RELEASE_BUCKET/releases/$RELEASE_VERSION/routeride-v2.0.1.zip"
+          ARTIFACT="s3://$RELEASE_BUCKET/releases/$RELEASE_VERSION/routeride-v2.0.1.zip"
 
-          aws s3 cp "$artifact" "s3://$RECOVERY_BUCKET/releases/$RELEASE_VERSION/routeride-v2.0.1.zip" --sse AES256
+          aws s3 cp "$ARTIFACT" \
+            "s3://$RECOVERY_BUCKET/releases/$RELEASE_VERSION/routeride-v2.0.1.zip" \
+            --sse AES256
 
-          artifact_sha256=$(sha256sum routeride-v2.0.1.zip | awk '{print $1}')
+          ARTIFACT_SHA256=$(sha256sum routeride-v2.0.1.zip | awk '{print $1}')
 
-          jq -n --arg release "$RELEASE_VERSION" --arg commit "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" --arg instance "$EC2_INSTANCE_ID" --arg sha256 "$artifact_sha256" --arg deployed_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '{release: $release, commit: $commit, run: $run, instance: $instance, artifact_sha256: $sha256, deployed_at: $deployed_at}' > evidence/v2.0.1/manifest.json
+          jq -n \
+            --arg release "$RELEASE_VERSION" \
+            --arg commit "$GITHUB_SHA" \
+            --arg run "$GITHUB_RUN_ID" \
+            --arg instance "$EC2_INSTANCE_ID" \
+            --arg sha256 "$ARTIFACT_SHA256" \
+            --arg deployed_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            '{
+              release: $release,
+              commit: $commit,
+              run: $run,
+              instance: $instance,
+              artifact_sha256: $sha256,
+              deployed_at: $deployed_at
+            }' > evidence/v2.0.1/manifest.json
 
-          aws s3 cp evidence/v2.0.1/manifest.json "s3://$RECOVERY_BUCKET/releases/$RELEASE_VERSION/manifest.json" --sse AES256
+          aws s3 cp evidence/v2.0.1/manifest.json \
+            "s3://$RECOVERY_BUCKET/releases/$RELEASE_VERSION/manifest.json" \
+            --sse AES256
 
-      # 16. Archive sanitized deployment evidence
+          echo "Recovery release and manifest saved successfully"
 
+      # 19. Archive deployment evidence
       - name: Archive recovery evidence
-
         if: ${{ always() && steps.aws-credentials.outcome == 'success' && env.EVIDENCE_BUCKET != '' }}
-
         env:
-
-          JOB_STATUS: "${{ job.status }}"
-
+          JOB_STATUS: ${{ job.status }}
         run: |
-
           set -euo pipefail
 
           mkdir -p evidence/v2.0.1
@@ -423,6 +328,8 @@ jobs:
             printf 'ssm_command=%s\n' "${SSM_COMMAND_ID:-not-executed}"
           } > evidence/v2.0.1/recovery.txt
 
-          aws s3 cp evidence/v2.0.1/recovery.txt "s3://$EVIDENCE_BUCKET/releases/$RELEASE_VERSION/recovery.txt" --sse AES256
+          aws s3 cp evidence/v2.0.1/recovery.txt \
+            "s3://$EVIDENCE_BUCKET/releases/$RELEASE_VERSION/recovery.txt" \
+            --sse AES256
 
- 
+          echo "Deployment evidence archived successfully"
