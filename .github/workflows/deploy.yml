@@ -34,11 +34,13 @@ jobs:
 
       AWS_DEFAULT_REGION: ap-south-1
 
-      EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+      EC2_INSTANCE_ID: "i-0fc11b9d4184180bb"
 
-      RECOVERY_BUCKET: ${{ vars.RECOVERY_BUCKET }}
+      RELEASE_BUCKET: "routeride-releases-routeride-team2"
 
-      EVIDENCE_BUCKET: ${{ vars.EVIDENCE_BUCKET }}
+      RECOVERY_BUCKET: "routeride-recovery-routeride-team2"
+
+      EVIDENCE_BUCKET: "routeride-evidence-routeride-team2"
 
       RELEASE_VERSION: v2.0.1
  
@@ -53,12 +55,13 @@ jobs:
       # 2. Authenticate with AWS
 
       - name: Configure AWS credentials
+        id: aws-credentials
 
         uses: aws-actions/configure-aws-credentials@v4
 
         with:
 
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-to-assume: "arn:aws:iam::868859238853:role/c2c-routeride-github"
 
           aws-region: ap-south-1
  
@@ -71,6 +74,8 @@ jobs:
           set -euo pipefail
  
           test -n "$EC2_INSTANCE_ID"
+
+          test -n "$RELEASE_BUCKET"
 
           test -n "$RECOVERY_BUCKET"
 
@@ -151,30 +156,22 @@ jobs:
         with:
 
           node-version: "20"
+
+          cache: npm
  
       - name: Install browser test dependencies
 
-        run: |
-
-          npm install --no-save --package-lock=false \
-
-            @playwright/test@1.55.0
+        run: npm ci
  
       # 7. Validate JavaScript and JSON
 
       - name: Validate JavaScript
 
-        run: |
-
-          find js -name '*.js' -print0 | \
-
-            xargs -0 -n1 node --check
+        run: npm run validate:js
  
       - name: Validate JSON
 
-        run: |
-
-          node -e 'const fs = require("fs"); JSON.parse(fs.readFileSync("data/buses.json", "utf8"));'
+        run: npm run validate:json
  
       # 8. Run pre-deployment browser tests
 
@@ -184,7 +181,7 @@ jobs:
  
       - name: Run local browser tests
 
-        run: npx playwright test
+        run: npm test
  
       # 9. Package the application
 
@@ -208,7 +205,7 @@ jobs:
  
           aws s3 cp routeride-v2.0.1.zip \
 
-            "s3://$RECOVERY_BUCKET/releases/$RELEASE_VERSION/routeride-v2.0.1.zip"
+            "s3://$RELEASE_BUCKET/releases/$RELEASE_VERSION/routeride-v2.0.1.zip"
  
       # 11. Deploy application automatically
 
@@ -218,7 +215,7 @@ jobs:
 
           set -euo pipefail
  
-          ARTIFACT="s3://$RECOVERY_BUCKET/releases/$RELEASE_VERSION/routeride-v2.0.1.zip"
+          ARTIFACT="s3://$RELEASE_BUCKET/releases/$RELEASE_VERSION/routeride-v2.0.1.zip"
  
           PARAMETERS=$(jq -n --arg artifact "$ARTIFACT" '{
 
@@ -378,11 +375,33 @@ jobs:
 
           npx playwright test
  
-      # 15. Archive deployment evidence
+      # 15. Preserve verified release in recovery
+
+      - name: Copy verified release to recovery bucket
+
+        if: success()
+
+        run: |
+
+          set -euo pipefail
+
+          mkdir -p evidence/v2.0.1
+
+          artifact="s3://$RELEASE_BUCKET/releases/$RELEASE_VERSION/routeride-v2.0.1.zip"
+
+          aws s3 cp "$artifact" "s3://$RECOVERY_BUCKET/releases/$RELEASE_VERSION/routeride-v2.0.1.zip" --sse AES256
+
+          artifact_sha256=$(sha256sum routeride-v2.0.1.zip | awk '{print $1}')
+
+          jq -n --arg release "$RELEASE_VERSION" --arg commit "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" --arg instance "$EC2_INSTANCE_ID" --arg sha256 "$artifact_sha256" --arg deployed_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '{release: $release, commit: $commit, run: $run, instance: $instance, artifact_sha256: $sha256, deployed_at: $deployed_at}' > evidence/v2.0.1/manifest.json
+
+          aws s3 cp evidence/v2.0.1/manifest.json "s3://$RECOVERY_BUCKET/releases/$RELEASE_VERSION/manifest.json" --sse AES256
+
+      # 16. Archive sanitized deployment evidence
 
       - name: Archive recovery evidence
 
-        if: always()
+        if: ${{ always() && steps.aws-credentials.outcome == 'success' && env.EVIDENCE_BUCKET != '' }}
 
         env:
 
@@ -390,20 +409,20 @@ jobs:
 
         run: |
 
+          set -euo pipefail
+
           mkdir -p evidence/v2.0.1
- 
-          printf '%s\n' \\
-            "commit=$GITHUB_SHA" \\
-            "release=$RELEASE_VERSION" \\
-            "run=$GITHUB_RUN_ID" \\
-            "instance=$EC2_INSTANCE_ID" \\
-            "url=${DEPLOY_URL:-unavailable}" \\
-            "status=$JOB_STATUS" \\
-            "ssm_command=${SSM_COMMAND_ID:-not-executed}" \\
-            > evidence/v2.0.1/recovery.txt
 
-          aws s3 cp evidence/v2.0.1/recovery.txt \
+          {
+            printf 'commit=%s\n' "$GITHUB_SHA"
+            printf 'release=%s\n' "$RELEASE_VERSION"
+            printf 'run=%s\n' "$GITHUB_RUN_ID"
+            printf 'instance=%s\n' "$EC2_INSTANCE_ID"
+            printf 'url=%s\n' "${DEPLOY_URL:-unavailable}"
+            printf 'status=%s\n' "$JOB_STATUS"
+            printf 'ssm_command=%s\n' "${SSM_COMMAND_ID:-not-executed}"
+          } > evidence/v2.0.1/recovery.txt
 
-            "s3://$EVIDENCE_BUCKET/releases/$RELEASE_VERSION/recovery.txt"
+          aws s3 cp evidence/v2.0.1/recovery.txt "s3://$EVIDENCE_BUCKET/releases/$RELEASE_VERSION/recovery.txt" --sse AES256
 
  

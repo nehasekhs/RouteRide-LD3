@@ -4,8 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#155eef">
+<meta name="routeride-otlp-endpoint" content="">
 <title>RouteRide | Online Bus Reservation</title>
-<link rel="stylesheet" href="css/styles.css?v=1.0.0-destinations-passengers">
+<link rel="stylesheet" href="css/styles.css?v=2.0.1">
 </head>
 <body>
 <header class="navbar">
@@ -18,7 +19,7 @@
 <a href="#about">About</a>
 </nav>
 <div class="release-meta">
-<span>v1.0.0</span>
+<span>v2.0.1</span>
 <span class="status-label" title="Local demonstration status; not infrastructure health">Demo / Local Storage</span>
 </div>
 </div>
@@ -88,15 +89,30 @@
 <p class="eyebrow">Available journeys</p>
 <h2>Bus Directory</h2>
 </div>
+<div class="directory-controls">
+<div class="form-group">
+<label for="bus-type-filter">Bus type</label>
+<select id="bus-type-filter"><option value="">All bus types</option></select>
+</div>
+<div class="form-group">
+<label for="minimum-fare">Minimum fare</label>
+<input type="number" id="minimum-fare" min="0" step="50" inputmode="numeric" placeholder="Any">
+</div>
+<div class="form-group">
+<label for="maximum-fare">Maximum fare</label>
+<input type="number" id="maximum-fare" min="0" step="50" inputmode="numeric" placeholder="Any">
+</div>
 <div class="directory-sort form-group">
 <label for="bus-sort">Sort buses</label>
 <select id="bus-sort">
 <option value="default">Recommended</option>
+<option value="departure">Earliest departure</option>
 <option value="ac">AC first</option>
 <option value="non-ac">Non-AC first</option>
 <option value="fare-low">Lowest fare</option>
 <option value="rating">Highest rating</option>
 </select>
+</div>
 </div>
 </div>
 <div id="bus-list" class="bus-grid" aria-live="polite"></div>
@@ -164,6 +180,8 @@
 <div class="fare-panel">
 <p id="selected-seat-count">Selected seat count: 0</p>
 <p id="fare-per-seat">Fare per seat: ₹0</p>
+<p id="fare-subtotal">Ticket subtotal: ₹0</p>
+<p id="service-fee">Service fee: ₹0</p>
 <p id="fare-summary">Total fare: ₹0</p>
 </div>
 <button type="submit" class="btn">Confirm Booking</button>
@@ -205,7 +223,7 @@
  
     <footer class="footer">
 <p>© 2026 RouteRide | Online Bus Reservation</p>
-<p>Release: <strong>v1.0.0</strong> &nbsp; Status: <strong>Demo / Local Storage</strong></p>
+<p>Release: <strong>v2.0.1</strong> &nbsp; Status: <strong>Demo / Local Storage</strong></p>
 </footer>
  
     <script src="js/telemetry.js"></script>

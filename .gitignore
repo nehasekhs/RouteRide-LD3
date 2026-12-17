@@ -3,9 +3,12 @@
 *.tfstate.*
 *.tfplan
 *.tfvars
-!terraform.tfvars.example
+!*.tfvars.example
 *.txt
 node_modules/
 test-results/
 playwright-report/
 playwright/.cache/
+.env
+.env.*
+!.env.example

@@ -1,12 +1,3 @@
-data "aws_partition" "current" {}
-
-locals {
-  default_github_oidc_arn  = "arn:${data.aws_partition.current.partition}:iam::${var.account_id}:oidc-provider/https://githubusercontent.com"
-  github_oidc_provider_arn = var.existing_github_oidc_provider_arn != "" ? var.existing_github_oidc_provider_arn : local.default_github_oidc_arn
-  github_repo_parts        = split("/", var.github_repo)
-  github_subject           = var.github_owner_id != "" && var.github_repository_id != "" ? "repo:${local.github_repo_parts[0]}@${var.github_owner_id}/${local.github_repo_parts[1]}@${var.github_repository_id}:ref:refs/heads/${var.github_branch}" : "repo:${var.github_repo}:ref:refs/heads/${var.github_branch}"
-}
-
 resource "aws_vpc" "routeride" {
   cidr_block           = "10.20.0.0/16"
   enable_dns_support   = true
@@ -82,7 +73,7 @@ resource "aws_instance" "routeride" {
   vpc_security_group_ids      = [aws_security_group.routeride.id]
   associate_public_ip_address = true
 
-  iam_instance_profile = "SSM-LabInstanceProfile"
+  iam_instance_profile = "c2c-routeride-ec2"
 
   # Automatically configure the EC2 instance
   user_data = file("${path.module}/user_data.sh")

@@ -18,7 +18,7 @@ REGION="ap-south-1"
  
 # 1. Install required packages
 
-dnf install -y nginx awscli unzip
+dnf install -y nginx awscli-2 unzip
  
 # 2. Install SSM Agent if not already available
 

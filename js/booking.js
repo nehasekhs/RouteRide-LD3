@@ -1,4 +1,4 @@
-// RouteRide v1.0.0 - booking, persistence, and cancellation
+// RouteRide v2.0.1 - booking, persistence, and cancellation
 
 (() => {
 
@@ -9,6 +9,10 @@
     const SEAT_STATE_KEY = "routeride_seat_state_v1";
 
     const RELEASE_KEY = "routeride_release_version";
+
+    const RELEASE_VERSION = "2.0.1";
+
+    const SERVICE_FEE = 49;
  
     const bookingSection = document.getElementById("booking-section");
 
@@ -106,13 +110,15 @@
 
             localStorage.setItem(SEAT_STATE_KEY, JSON.stringify(seatState));
 
-            localStorage.setItem(RELEASE_KEY, "1.0.0");
+            localStorage.setItem(RELEASE_KEY, RELEASE_VERSION);
 
             return true;
 
         } catch (_) {
 
             storageMessage.textContent = "The browser could not save this booking. Check localStorage permissions or available storage.";
+
+            if (window.RouteRideTelemetry) window.RouteRideTelemetry.event("booking_failure", { reason: "local_storage" });
 
             return false;
 
@@ -550,11 +556,19 @@
 
         const fare = selectedBus ? selectedBus.price : 0;
 
+        const subtotal = count * fare;
+
+        const serviceFee = count ? SERVICE_FEE : 0;
+
         document.getElementById("selected-seat-count").textContent = `Selected seats: ${count}${selectedSeats.length ? ` (${selectedSeats.join(", ")})` : ""}`;
 
         document.getElementById("fare-per-seat").textContent = `Fare per seat: ₹${fare.toLocaleString("en-IN")}`;
 
-        document.getElementById("fare-summary").textContent = `Total fare: ₹${(count * fare).toLocaleString("en-IN")}`;
+        document.getElementById("fare-subtotal").textContent = `Ticket subtotal: ₹${subtotal.toLocaleString("en-IN")}`;
+
+        document.getElementById("service-fee").textContent = `Service fee: ₹${serviceFee.toLocaleString("en-IN")}`;
+
+        document.getElementById("fare-summary").textContent = `Total fare: ₹${(subtotal + serviceFee).toLocaleString("en-IN")}`;
 
     }
  
@@ -742,7 +756,15 @@
 
         event.preventDefault();
 
-        if (!validatePassenger()) return;
+        if (!validatePassenger()) {
+
+            if (window.RouteRideTelemetry) window.RouteRideTelemetry.event("booking_validation_rejected");
+
+            return;
+
+        }
+
+        if (window.RouteRideTelemetry) window.RouteRideTelemetry.event("valid_booking_attempt", { seats: selectedSeats.length });
  
         const passengerRating = Number(document.getElementById("passenger-rating")?.value || 0);
 
@@ -772,6 +794,8 @@
 
         const bookings = readBookings();
 
+        const ticketSubtotal = selectedSeats.length * selectedBus.price;
+
         const booking = {
 
             reference: createReference(),
@@ -800,7 +824,11 @@
 
             farePerSeat: selectedBus.price,
 
-            totalFare: selectedSeats.length * selectedBus.price,
+            ticketSubtotal,
+
+            serviceFee: SERVICE_FEE,
+
+            totalFare: ticketSubtotal + SERVICE_FEE,
 
             passenger,
 
@@ -832,7 +860,7 @@
 
         if (window.RouteRideApp) window.RouteRideApp.refreshBusDirectory();
 
-        if (window.RouteRideTelemetry) window.RouteRideTelemetry.event("booking_confirmed", { reference: booking.reference, seats: booking.seats.length });
+        if (window.RouteRideTelemetry) window.RouteRideTelemetry.event("booking_success", { reference: booking.reference, seats: booking.seats.length, fare: booking.totalFare, outcome: "success" });
 
     });
  
@@ -860,7 +888,11 @@
 
             ["Passenger rating", booking.passenger.rating ? `${booking.passenger.rating}/5` : "Not rated"],
 
-            ["Status", booking.status], ["Total fare", `₹${Number(booking.totalFare).toLocaleString("en-IN")}`]
+            ["Status", booking.status], ["Ticket subtotal", `₹${Number(booking.ticketSubtotal ?? booking.totalFare).toLocaleString("en-IN")}`],
+
+            ["Service fee", `₹${Number(booking.serviceFee || 0).toLocaleString("en-IN")}`],
+
+            ["Total fare", `₹${Number(booking.totalFare).toLocaleString("en-IN")}`]
 
         ];
 
@@ -1006,6 +1038,8 @@
 
                 ["Fare per seat", `₹${Number(booking.farePerSeat || 0).toLocaleString("en-IN")}`],
 
+                ["Service fee", `₹${Number(booking.serviceFee || 0).toLocaleString("en-IN")}`],
+
                 ["Total fare", `₹${Number(booking.totalFare || 0).toLocaleString("en-IN")}`],
 
                 ["Passengers", (booking.passengers || [booking.passenger]).filter(Boolean).map(item => `Seat ${item.seat}: ${item.name}, age ${item.age}, ${item.gender}`).join("; ") || "Not available"],
@@ -1138,7 +1172,7 @@
 
     };
  
-    localStorage.setItem(RELEASE_KEY, "1.0.0");
+    localStorage.setItem(RELEASE_KEY, RELEASE_VERSION);
 
     renderHistory();
 

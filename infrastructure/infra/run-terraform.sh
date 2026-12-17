@@ -4,9 +4,12 @@ set -euo pipefail
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 cd "$script_dir"
 
-export AWS_PROFILE="${AWS_PROFILE:-terraform-participant10}"
+: "${AWS_PROFILE:?Set AWS_PROFILE to the approved sandbox profile}"
+: "${TF_STATE_BUCKET:?Set TF_STATE_BUCKET to the bootstrap state_bucket_name output}"
 
-terraform init -reconfigure -backend-config=backend.hcl
+terraform init -reconfigure \
+	-backend-config=backend.hcl \
+	-backend-config="bucket=${TF_STATE_BUCKET}"
 terraform validate
 terraform plan -out=infra.tfplan
 

@@ -19,7 +19,7 @@ variable "bucket_prefix" {
   description = "Unique lowercase prefix used in the three S3 bucket names."
 
   validation {
-    condition     = can(regex("^[a-z0-9-]{3,30}$", var.bucket_prefix))
-    error_message = "bucket_prefix must be 3-30 lowercase letters, numbers, or hyphens."
+    condition     = can(regex("^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$", var.bucket_prefix))
+    error_message = "bucket_prefix must be 3-30 lowercase letters, numbers, or internal hyphens, and start/end with a letter or number."
   }
 }
