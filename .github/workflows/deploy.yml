@@ -55,13 +55,13 @@ jobs:
           echo "AWS identity:"
           aws sts get-caller-identity
 
-          echo "Validating EC2 instance:"
+          echo "Checking EC2 instance:"
           aws ec2 describe-instances \
             --instance-ids "$EC2_INSTANCE_ID" \
             --query "Reservations[0].Instances[0].State.Name" \
             --output text
 
-      # 4. Resolve EC2 public DNS
+      # 4. Resolve EC2 website URL
       - name: Resolve EC2 website URL
         run: |
           set -euo pipefail
@@ -80,32 +80,34 @@ jobs:
 
           echo "Website URL: http://$PUBLIC_DNS"
 
-      # 5. Wait for SSM Agent readiness
+      # 5. Wait for SSM Agent - maximum 50 seconds
       - name: Wait for SSM Agent
         run: |
           set -euo pipefail
 
-          for attempt in $(seq 1 40); do
+          for attempt in $(seq 1 5); do
 
             STATUS=$(aws ssm describe-instance-information \
               --filters "Key=InstanceIds,Values=$EC2_INSTANCE_ID" \
               --query "InstanceInformationList[0].PingStatus" \
-              --output text)
+              --output text 2>/dev/null || echo "Offline")
 
-            echo "Attempt $attempt - SSM status: $STATUS"
+            echo "Attempt $attempt/5 - SSM status: $STATUS"
 
             if [ "$STATUS" = "Online" ]; then
               echo "EC2 is ready for deployment"
               exit 0
             fi
 
-            sleep 15
+            if [ "$attempt" -lt 5 ]; then
+              sleep 10
+            fi
           done
 
-          echo "ERROR: SSM Agent is not Online"
+          echo "ERROR: SSM Agent is not Online after 5 attempts"
           exit 1
 
-      # 6. Configure Node.js
+      # 6. Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -128,7 +130,7 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
-      # 11. Run browser tests
+      # 11. Run local browser tests
       - name: Run local browser tests
         run: npm test
 
@@ -157,42 +159,92 @@ jobs:
 
           echo "Release artifact uploaded successfully"
 
-      # 14. Deploy application through AWS SSM
-      - name: Deploy recovery artifact to EC2
+      # 14. Bootstrap and deploy through SSM
+      - name: Bootstrap and deploy RouteRide
         run: |
           set -euo pipefail
 
           ARTIFACT="s3://$RELEASE_BUCKET/releases/$RELEASE_VERSION/routeride-v2.0.1.zip"
 
-          PARAMETERS=$(jq -n --arg artifact "$ARTIFACT" '{
-            commands: [
-              "set -eu",
-              "cloud-init status --wait",
-              "test -f /var/lib/routeride-bootstrap-complete",
-              "mkdir -p /var/www/routeride/current",
-              ("aws s3 cp " + $artifact + " /tmp/routeride-v2.0.1.zip --region ap-south-1"),
-              "unzip -t /tmp/routeride-v2.0.1.zip",
-              "unzip -o /tmp/routeride-v2.0.1.zip -d /var/www/routeride/current/",
-              "chmod -R a+rX /var/www/routeride/current",
-              "test -s /var/www/routeride/current/index.html",
-              "nginx -t",
-              "systemctl enable nginx",
-              "systemctl restart nginx",
-              "curl --fail --max-time 10 http://localhost/health",
-              "curl --fail --max-time 10 http://localhost/",
-              "echo RouteRide deployment completed successfully"
-            ]
-          }')
+          BOOTSTRAP=$(cat <<'BOOTSTRAP_SCRIPT'
+          set -eu
+
+          echo "Starting RouteRide EC2 bootstrap"
+
+          dnf install -y nginx unzip curl awscli-2
+
+          systemctl enable amazon-ssm-agent
+          systemctl is-active amazon-ssm-agent
+
+          mkdir -p /var/www/routeride/current
+          chown -R nginx:nginx /var/www/routeride
+          chmod -R 755 /var/www/routeride
+
+          cat > /etc/nginx/conf.d/routeride.conf <<'NGINX_CONFIG'
+          server {
+              listen 80 default_server;
+              server_name _;
+
+              root /var/www/routeride/current;
+              index index.html;
+
+              location = /health {
+                  default_type text/plain;
+                  return 200 "RouteRide Healthy";
+              }
+
+              location / {
+                  try_files $uri $uri/ /index.html;
+              }
+          }
+          NGINX_CONFIG
+
+          if [ -f /etc/nginx/conf.d/default.conf ]; then
+              rm -f /etc/nginx/conf.d/default.conf
+          fi
+
+          nginx -t
+          systemctl enable nginx
+          systemctl start nginx
+
+          echo "EC2 bootstrap completed"
+          BOOTSTRAP_SCRIPT
+          )
+
+          PARAMETERS=$(jq -n \
+            --arg bootstrap "$BOOTSTRAP" \
+            --arg artifact "$ARTIFACT" \
+            '{
+              commands: [
+                $bootstrap,
+                "set -eu",
+                ("aws s3 cp " + $artifact + " /tmp/routeride-v2.0.1.zip --region ap-south-1"),
+                "unzip -t /tmp/routeride-v2.0.1.zip",
+                "mkdir -p /tmp/routeride-deploy",
+                "rm -rf /tmp/routeride-deploy/*",
+                "unzip -o /tmp/routeride-v2.0.1.zip -d /tmp/routeride-deploy/",
+                "test -s /tmp/routeride-deploy/index.html",
+                "find /var/www/routeride/current -mindepth 1 -maxdepth 1 -exec rm -rf {} +",
+                "cp -a /tmp/routeride-deploy/. /var/www/routeride/current/",
+                "chown -R nginx:nginx /var/www/routeride",
+                "chmod -R a+rX /var/www/routeride/current",
+                "nginx -t",
+                "systemctl restart nginx",
+                "curl --fail --max-time 10 http://localhost/health",
+                "curl --fail --max-time 10 http://localhost/",
+                "echo RouteRide deployment completed successfully"
+              ]
+            }')
 
           COMMAND_ID=$(aws ssm send-command \
             --instance-ids "$EC2_INSTANCE_ID" \
             --document-name "AWS-RunShellScript" \
             --parameters "$PARAMETERS" \
+            --timeout-seconds 600 \
             --query "Command.CommandId" \
             --output text)
 
           echo "SSM Command ID: $COMMAND_ID"
-
           echo "SSM_COMMAND_ID=$COMMAND_ID" >> "$GITHUB_ENV"
 
           for attempt in $(seq 1 60); do
@@ -203,7 +255,7 @@ jobs:
               --query "Status" \
               --output text 2>/dev/null || echo "Pending")
 
-            echo "Deployment attempt $attempt - Status: $STATUS"
+            echo "Deployment attempt $attempt/60 - Status: $STATUS"
 
             case "$STATUS" in
 
