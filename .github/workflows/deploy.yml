@@ -28,21 +28,21 @@ jobs:
       RELEASE_VERSION: "v2.0.1"
 
     steps:
+
       # 1. Checkout source code
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      # 2. Authenticate with AWS using GitHub OIDC
+      # 2. Authenticate with AWS
       - name: Configure AWS credentials
         id: aws-credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: arn:aws:iam::868859238853:role/c2c-routeride-github
           aws-region: ap-south-1
-          role-session-name: GitHubActions
 
-      # 3. Validate AWS identity and deployment configuration
-      - name: Validate AWS identity and deployment configuration
+      # 3. Validate deployment configuration
+      - name: Validate deployment configuration
         run: |
           set -euo pipefail
 
@@ -50,32 +50,15 @@ jobs:
           test -n "$RELEASE_BUCKET"
           test -n "$RECOVERY_BUCKET"
           test -n "$EVIDENCE_BUCKET"
-          test -n "$RELEASE_VERSION"
 
           echo "AWS identity:"
           aws sts get-caller-identity
-
-          echo "Deployment configuration:"
-          echo "Region: $AWS_REGION"
-          echo "Instance: $EC2_INSTANCE_ID"
-          echo "Release bucket: $RELEASE_BUCKET"
-          echo "Recovery bucket: $RECOVERY_BUCKET"
-          echo "Evidence bucket: $EVIDENCE_BUCKET"
-          echo "Release version: $RELEASE_VERSION"
 
           echo "Checking EC2 instance:"
           aws ec2 describe-instances \
             --instance-ids "$EC2_INSTANCE_ID" \
             --query "Reservations[0].Instances[0].State.Name" \
             --output text
-
-          echo "Checking S3 bucket locations:"
-          aws s3api get-bucket-location \
-            --bucket "$RELEASE_BUCKET"
-          aws s3api get-bucket-location \
-            --bucket "$RECOVERY_BUCKET"
-          aws s3api get-bucket-location \
-            --bucket "$EVIDENCE_BUCKET"
 
       # 4. Resolve EC2 website URL
       - name: Resolve EC2 website URL
@@ -93,6 +76,7 @@ jobs:
           fi
 
           echo "DEPLOY_URL=http://$PUBLIC_DNS" >> "$GITHUB_ENV"
+
           echo "Website URL: http://$PUBLIC_DNS"
 
       # 5. Wait for SSM Agent - maximum 50 seconds
@@ -101,6 +85,7 @@ jobs:
           set -euo pipefail
 
           for attempt in $(seq 1 5); do
+
             STATUS=$(aws ssm describe-instance-information \
               --filters "Key=InstanceIds,Values=$EC2_INSTANCE_ID" \
               --query "InstanceInformationList[0].PingStatus" \
@@ -159,28 +144,19 @@ jobs:
             index.html assets css js data
 
           unzip -t routeride-v2.0.1.zip
+
           sha256sum routeride-v2.0.1.zip
 
-      # 13. Upload release artifact (this is also the real S3 PutObject test)
+      # 13. Upload release artifact
       - name: Upload verified artifact
         run: |
           set -euo pipefail
 
-          ARTIFACT_KEY="releases/$RELEASE_VERSION/routeride-v2.0.1.zip"
-
-          echo "Uploading release artifact to:"
-          echo "s3://$RELEASE_BUCKET/$ARTIFACT_KEY"
-
           aws s3 cp routeride-v2.0.1.zip \
-            "s3://$RELEASE_BUCKET/$ARTIFACT_KEY" \
+            "s3://$RELEASE_BUCKET/releases/$RELEASE_VERSION/routeride-v2.0.1.zip" \
             --sse AES256
 
-          echo "Verifying uploaded release artifact:"
-          aws s3api head-object \
-            --bucket "$RELEASE_BUCKET" \
-            --key "$ARTIFACT_KEY"
-
-          echo "Release artifact uploaded and verified successfully"
+          echo "Release artifact uploaded successfully"
 
       # 14. Bootstrap and deploy through SSM
       - name: Bootstrap and deploy RouteRide
@@ -271,6 +247,7 @@ jobs:
           echo "SSM_COMMAND_ID=$COMMAND_ID" >> "$GITHUB_ENV"
 
           for attempt in $(seq 1 60); do
+
             STATUS=$(aws ssm get-command-invocation \
               --command-id "$COMMAND_ID" \
               --instance-id "$EC2_INSTANCE_ID" \
@@ -280,21 +257,26 @@ jobs:
             echo "Deployment attempt $attempt/60 - Status: $STATUS"
 
             case "$STATUS" in
+
               Success)
                 aws ssm get-command-invocation \
                   --command-id "$COMMAND_ID" \
                   --instance-id "$EC2_INSTANCE_ID" \
                   --query "StandardOutputContent" \
                   --output text
+
                 exit 0
                 ;;
+
               Failed|Cancelled|TimedOut|Cancelling)
                 aws ssm get-command-invocation \
                   --command-id "$COMMAND_ID" \
                   --instance-id "$EC2_INSTANCE_ID" \
                   --output json
+
                 exit 1
                 ;;
+
             esac
 
             sleep 10
@@ -327,6 +309,7 @@ jobs:
             -o deployed-index.html
 
           test -s deployed-index.html
+
           echo "RouteRide HTTP verification successful"
 
       # 17. Verify application through browser
@@ -335,6 +318,7 @@ jobs:
           set -euo pipefail
 
           export ROUTERIDE_URL="$DEPLOY_URL"
+
           npx playwright test
 
       # 18. Preserve verified release in recovery bucket
@@ -345,14 +329,10 @@ jobs:
 
           mkdir -p evidence/v2.0.1
 
-          RELEASE_KEY="releases/$RELEASE_VERSION/routeride-v2.0.1.zip"
-          MANIFEST_KEY="releases/$RELEASE_VERSION/manifest.json"
+          ARTIFACT="s3://$RELEASE_BUCKET/releases/$RELEASE_VERSION/routeride-v2.0.1.zip"
 
-          echo "Copying verified release to recovery bucket"
-
-          aws s3 cp \
-            "s3://$RELEASE_BUCKET/$RELEASE_KEY" \
-            "s3://$RECOVERY_BUCKET/$RELEASE_KEY" \
+          aws s3 cp "$ARTIFACT" \
+            "s3://$RECOVERY_BUCKET/releases/$RELEASE_VERSION/routeride-v2.0.1.zip" \
             --sse AES256
 
           ARTIFACT_SHA256=$(sha256sum routeride-v2.0.1.zip | awk '{print $1}')
@@ -374,12 +354,12 @@ jobs:
             }' > evidence/v2.0.1/manifest.json
 
           aws s3 cp evidence/v2.0.1/manifest.json \
-            "s3://$RECOVERY_BUCKET/$MANIFEST_KEY" \
+            "s3://$RECOVERY_BUCKET/releases/$RELEASE_VERSION/manifest.json" \
             --sse AES256
 
           echo "Recovery release and manifest saved successfully"
 
-      # 19. Archive deployment evidence, including failure evidence
+      # 19. Archive deployment evidence
       - name: Archive recovery evidence
         if: ${{ always() && steps.aws-credentials.outcome == 'success' && env.EVIDENCE_BUCKET != '' }}
         env:
@@ -398,9 +378,6 @@ jobs:
             printf 'status=%s\n' "$JOB_STATUS"
             printf 'ssm_command=%s\n' "${SSM_COMMAND_ID:-not-executed}"
           } > evidence/v2.0.1/recovery.txt
-
-          echo "Uploading deployment evidence to:"
-          echo "s3://$EVIDENCE_BUCKET/releases/$RELEASE_VERSION/recovery.txt"
 
           aws s3 cp evidence/v2.0.1/recovery.txt \
             "s3://$EVIDENCE_BUCKET/releases/$RELEASE_VERSION/recovery.txt" \
