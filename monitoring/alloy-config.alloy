@@ -1,10 +1,14 @@
 local.file_match "nginx" {
-  path_targets = [{ __path__ = "/var/log/nginx/access.log", job = "nginx" }]
+  path_targets = [{ __path__ = "/var/log/nginx/*.log", job = "nginx" }]
 }
+
 loki.source.file "nginx" {
-  targets = local.file_match.nginx.targets
+  targets    = local.file_match.nginx.targets
   forward_to = [loki.write.local.receiver]
 }
+
 loki.write "local" {
-  endpoint { url = "http://LOCAL_WORKSTATION_IP:3100/loki/api/v1/push" }
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
 }
