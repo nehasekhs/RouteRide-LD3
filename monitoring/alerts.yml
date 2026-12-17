@@ -1,26 +1,60 @@
 groups:
-- name: routeride.availability
-  rules:
-  - alert: RouteRideWebsiteDown
-    expr: probe_success == 0
-    for: 30s
-    labels: { severity: warning }
-    annotations:
-      summary: "RouteRide website probe is failing"
-      description: "A website probe has failed for two consecutive evaluations."
-  - alert: RouteRideHighCPU
-    expr: 100-(avg by(instance)(rate(node_cpu_seconds_total{mode="idle"}[2m]))*100)>80
-    for: 2m
-    labels: { severity: warning }
-  - alert: RouteRideHighMemory
-    expr: (1-node_memory_MemAvailable_bytes/node_memory_MemTotal_bytes)*100>85
-    for: 2m
-    labels: { severity: warning }
-  - alert: RouteRideHighDisk
-    expr: (1-node_filesystem_avail_bytes/node_filesystem_size_bytes)*100>80
-    for: 2m
-    labels: { severity: warning }
-  - alert: RouteRideDeploymentVerificationFailed
-    expr: routeride_deployment_verification_success == 0
-    for: 1m
-    labels: { severity: critical }
+  - name: routeride.availability
+    rules:
+      - alert: RouteRideWebsiteDown
+        expr: min_over_time(probe_success{job="blackbox-http"}[30s]) == 0
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: RouteRide website probe is failing
+          description: The configured HTTP probe has failed continuously for 30 seconds.
+
+      - alert: RouteRideProbeLatencyHigh
+        expr: probe_duration_seconds{job="blackbox-http"} > 0.5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: RouteRide HTTP probe is slower than 500 ms
+          description: Synthetic end-to-end probe duration is above 500 ms for two minutes.
+
+      - alert: RouteRideHighCPU
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100) > 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: RouteRide host CPU exceeds 80 percent
+
+      - alert: RouteRideHighMemory
+        expr: 100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 85
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: RouteRide host memory exceeds 85 percent
+
+      - alert: RouteRideHighDisk
+        expr: 100 * (1 - node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"}) > 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: RouteRide root filesystem exceeds 80 percent
+
+      - alert: RouteRideBookingSuccessBelowTarget
+        expr: |
+          sum(increase(routeride_browser_events_total{event_name="valid_booking_attempt"}[5m])) >= 20
+          and
+          1 - (
+            sum(increase(routeride_browser_events_total{event_name="booking_success"}[5m]))
+            /
+            clamp_min(sum(increase(routeride_browser_events_total{event_name="valid_booking_attempt"}[5m])), 1)
+          ) > 0.05
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: RouteRide valid booking success is below 95 percent
+          description: At least 20 valid booking attempts occurred in five minutes and more than five percent did not succeed.

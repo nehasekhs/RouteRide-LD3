@@ -1,4 +1,4 @@
-// RouteRide v1.0.0 - application initialization and search
+// RouteRide v2.0.1 - application initialization and search
 
 (() => {
 
@@ -17,6 +17,12 @@
     const dateInput = document.getElementById("journey-date");
 
     const sortInput = document.getElementById("bus-sort");
+
+    const typeFilterInput = document.getElementById("bus-type-filter");
+
+    const minimumFareInput = document.getElementById("minimum-fare");
+
+    const maximumFareInput = document.getElementById("maximum-fare");
  
     let buses = [];
  
@@ -80,6 +86,8 @@
 
         replaceOptions(toInput, "Select Destination", destinations);
 
+        replaceOptions(typeFilterInput, "All bus types", [...new Set(buses.map(bus => bus.type))].sort());
+
         fromInput.addEventListener("change", () => {
 
             const availableDestinations = [...new Set(buses
@@ -134,7 +142,7 @@
 
             if (window.RouteRideTelemetry) window.RouteRideTelemetry.event("buses_loaded", { count: buses.length });
 
-            renderDirectory(buses);
+            renderDirectory(applyFilters(buses));
 
         } catch (error) {
 
@@ -374,9 +382,39 @@
 
         if (sort === "fare-low") sorted.sort((a, b) => a.price - b.price);
 
+        if (sort === "departure") sorted.sort((a, b) => a.departure.localeCompare(b.departure));
+
         if (sort === "rating") sorted.sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
 
         return sorted;
+
+    }
+
+    function applyFilters(list) {
+
+        const minimumFare = minimumFareInput.value === "" ? 0 : Number(minimumFareInput.value);
+
+        const maximumFare = maximumFareInput.value === "" ? Infinity : Number(maximumFareInput.value);
+
+        const filtered = list.filter(bus =>
+
+            (!typeFilterInput.value || bus.type === typeFilterInput.value) &&
+
+            bus.price >= minimumFare && bus.price <= maximumFare
+
+        );
+
+        return sortBuses(filtered);
+
+    }
+
+    function visibleBuses() {
+
+        return fromInput.value && toInput.value
+
+            ? buses.filter(bus => bus.from === fromInput.value && bus.to === toInput.value)
+
+            : buses;
 
     }
  
@@ -392,9 +430,9 @@
 
         }
 
-        const matches = sortBuses(buses.filter(bus => bus.from === fromInput.value && bus.to === toInput.value));
+        const matches = applyFilters(buses.filter(bus => bus.from === fromInput.value && bus.to === toInput.value));
 
-        setMessage(matches.length ? `${matches.length} bus(es) found for ${dateInput.value}.` : "No buses available for this route and date.", matches.length ? "success" : "error");
+        setMessage(matches.length ? `${matches.length} bus(es) found for ${dateInput.value}.` : "No buses available for this route, date, and filter combination.", matches.length ? "success" : "error");
 
         renderDirectory(matches);
 
@@ -402,27 +440,13 @@
 
     });
  
-    sortInput?.addEventListener("change", () => {
+    [sortInput, typeFilterInput].forEach(input => input?.addEventListener("change", refreshBusDirectory));
 
-        const visibleCards = fromInput.value && toInput.value
-
-            ? buses.filter(bus => bus.from === fromInput.value && bus.to === toInput.value)
-
-            : buses;
-
-        renderDirectory(sortBuses(visibleCards));
-
-    });
+    [minimumFareInput, maximumFareInput].forEach(input => input?.addEventListener("input", refreshBusDirectory));
  
     function refreshBusDirectory() {
 
-        const visibleCards = fromInput.value && toInput.value
-
-            ? buses.filter(bus => bus.from === fromInput.value && bus.to === toInput.value)
-
-            : buses;
-
-        renderDirectory(sortBuses(visibleCards));
+        renderDirectory(applyFilters(visibleBuses()));
 
     }
  

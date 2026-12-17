@@ -1,0 +1,107 @@
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: routeride-prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --config.expand-env
+      - --web.enable-remote-write-receiver
+    ports:
+      - "127.0.0.1:9091:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      ROUTERIDE_URL: ${ROUTERIDE_URL:-http://host.docker.internal:4173}
+      ROUTERIDE_NODE_EXPORTER_TARGET: ${ROUTERIDE_NODE_EXPORTER_TARGET:-node-exporter:9100}
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    networks:
+      - routeride-net
+
+  blackbox:
+    image: prom/blackbox-exporter:latest
+    container_name: routeride-blackbox
+    volumes:
+      - ./blackbox.yml:/etc/blackbox_exporter/config.yml:ro
+    networks:
+      - routeride-net
+
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: routeride-node-exporter
+    pid: host
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --path.rootfs=/host/root
+      - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|var/lib/docker/.+|var/lib/containers/storage/.+)($|/)
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/host/root:ro
+    networks:
+      - routeride-net
+
+  loki:
+    image: grafana/loki:latest
+    container_name: routeride-loki
+    ports:
+      - "127.0.0.1:3100:3100"
+    volumes:
+      - loki-data:/loki
+    networks:
+      - routeride-net
+
+  tempo:
+    image: grafana/tempo:latest
+    container_name: routeride-tempo
+    command: ["-config.file=/etc/tempo.yml"]
+    ports:
+      - "127.0.0.1:3200:3200"
+    volumes:
+      - ./tempo.yml:/etc/tempo.yml:ro
+      - tempo-data:/tmp/tempo
+    networks:
+      - routeride-net
+
+  alloy:
+    image: grafana/alloy:latest
+    container_name: routeride-alloy
+    command: ["run", "--server.http.listen-addr=0.0.0.0:12345", "--storage.path=/var/lib/alloy/data", "/etc/alloy/config.alloy"]
+    ports:
+      - "127.0.0.1:12345:12345"
+      - "127.0.0.1:4318:4318"
+    volumes:
+      - ./alloy-config.alloy:/etc/alloy/config.alloy:ro
+      - ${ROUTERIDE_NGINX_LOG_DIR:-./logs/nginx}:/var/log/nginx:ro
+      - alloy-data:/var/lib/alloy/data
+    networks:
+      - routeride-net
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: routeride-grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in the environment}
+    volumes:
+      - ./provisioning:/etc/grafana/provisioning:ro
+      - ./rafana-dashboard.json:/var/lib/grafana/dashboards/routeride.json:ro
+      - grafana-data:/var/lib/grafana
+    networks:
+      - routeride-net
+
+networks:
+  routeride-net:
+    name: routeride-net
+
+volumes:
+  prometheus-data:
+  loki-data:
+  tempo-data:
+  alloy-data:
+  grafana-data:

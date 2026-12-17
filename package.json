@@ -1,0 +1,14 @@
+{
+  "name": "routeride-ld3",
+  "version": "2.0.1",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:smoke": "playwright test tests/smoke.spec.js",
+    "validate:js": "find js -name '*.js' -print0 | xargs -0 -n1 node --check",
+    "validate:json": "node -e \"JSON.parse(require('node:fs').readFileSync('data/buses.json', 'utf8'))\""
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}

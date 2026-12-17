@@ -1,0 +1,138 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Apply RouteRide Bootstrap Plan",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-c",
+				"cd /root/rr/RouteRide-LD3/infrastructure/bootstrap && eval \"$(aws configure export-credentials --profile participant09 --format env)\" && TF_IN_AUTOMATION=1 terraform apply -no-color -auto-approve bootstrap.tfplan"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Plan RouteRide Workload Infrastructure",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-c",
+				"cd /root/rr/RouteRide-LD3/infrastructure/infra && eval \"$(aws configure export-credentials --profile participant09 --format env)\" && TF_IN_AUTOMATION=1 terraform init -reconfigure -backend-config=backend.hcl -backend-config=bucket=routeride-tfstate-routeride-team2 && terraform validate && TF_IN_AUTOMATION=1 terraform plan -no-color -out=infra.tfplan"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Apply RouteRide Workload Plan",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-c",
+				"cd /root/rr/RouteRide-LD3/infrastructure/infra && eval \"$(aws configure export-credentials --profile participant09 --format env)\" && TF_IN_AUTOMATION=1 terraform apply -no-color -auto-approve infra.tfplan"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect RouteRide Git Changes",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"status",
+				"--short",
+				"--branch"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify RouteRide EC2 Readiness",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-c",
+				"eval \"$(aws configure export-credentials --profile participant09 --format env)\" && aws ec2 describe-instance-status --instance-ids i-0fc11b9d4184180bb --include-all-instances --query \"InstanceStatuses[0].InstanceState.Name\" --output text && aws ec2 describe-instance-status --instance-ids i-0fc11b9d4184180bb --include-all-instances --query \"InstanceStatuses[0].SystemStatus.Status\" --output text && aws ec2 describe-instance-status --instance-ids i-0fc11b9d4184180bb --include-all-instances --query \"InstanceStatuses[0].InstanceStatus.Status\" --output text && aws ssm describe-instance-information --filters Key=InstanceIds,Values=i-0fc11b9d4184180bb --query \"InstanceInformationList[0].PingStatus\" --output text && curl --fail --show-error --connect-timeout 5 --max-time 10 -I http://ec2-43-205-111-175.ap-south-1.compute.amazonaws.com/health"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check RouteRide Host Health",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-c",
+				"eval \"$(aws configure export-credentials --profile participant09 --format env)\" && echo EC2_STATE && aws ec2 describe-instances --instance-ids i-0fc11b9d4184180bb --query \"Reservations[0].Instances[0].State.Name\" --output text && echo SSM_STATUS && aws ssm describe-instance-information --filters Key=InstanceIds,Values=i-0fc11b9d4184180bb --query \"InstanceInformationList[0].PingStatus\" --output text && echo HTTP_HEALTH && curl --fail --show-error --connect-timeout 5 --max-time 10 -I http://ec2-43-205-111-175.ap-south-1.compute.amazonaws.com/health"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check RouteRide Host Health Region",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-c",
+				"eval \"$(aws configure export-credentials --profile participant09 --format env)\" && export AWS_DEFAULT_REGION=ap-south-1 && echo EC2_STATE && aws ec2 describe-instances --instance-ids i-0fc11b9d4184180bb --query \"Reservations[0].Instances[0].State.Name\" --output text && echo SSM_STATUS && aws ssm describe-instance-information --filters Key=InstanceIds,Values=i-0fc11b9d4184180bb --query \"InstanceInformationList[0].PingStatus\" --output text && echo HTTP_HEALTH && curl --fail --show-error --connect-timeout 5 --max-time 10 -I http://ec2-43-205-111-175.ap-south-1.compute.amazonaws.com/health"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect RouteRide EC2 Boot",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-c",
+				"eval \"$(aws configure export-credentials --profile participant09 --format env)\" && export AWS_DEFAULT_REGION=ap-south-1 && aws ec2 describe-instance-status --instance-ids i-0fc11b9d4184180bb --include-all-instances --query \"InstanceStatuses[0].[InstanceState.Name,SystemStatus.Status,InstanceStatus.Status]\" --output table && aws ec2 get-console-output --instance-id i-0fc11b9d4184180bb --latest --query Output --output text | tail -n 100"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect RouteRide Bootstrap Failure",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-c",
+				"eval \"$(aws configure export-credentials --profile participant09 --format env)\" && export AWS_DEFAULT_REGION=ap-south-1 && echo INSTANCE_PROFILE_POLICIES && aws iam list-attached-role-policies --role-name c2c-routeride-ec2 --query \"AttachedPolicies[].PolicyName\" --output table && aws iam list-role-policies --role-name c2c-routeride-ec2 --query \"PolicyNames\" --output table && echo BOOT_OUTPUT && aws ec2 get-console-output --instance-id i-0fc11b9d4184180bb --latest --query Output --output text | tail -n 180"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Validate RouteRide EC2 Bootstrap Script",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-n",
+				"/root/rr/RouteRide-LD3/infrastructure/infra/user_data.sh"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Plan EC2 Bootstrap Recovery",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-c",
+				"cd /root/rr/RouteRide-LD3/infrastructure/infra && eval \"$(aws configure export-credentials --profile participant09 --format env)\" && export AWS_DEFAULT_REGION=ap-south-1 && TF_IN_AUTOMATION=1 terraform plan -no-color -out=infra-recovery.tfplan"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Replace Failed RouteRide EC2",
+			"type": "shell",
+			"command": "bash",
+			"args": [
+				"-c",
+				"cd /root/rr/RouteRide-LD3/infrastructure/infra && eval \"$(aws configure export-credentials --profile participant09 --format env)\" && export AWS_DEFAULT_REGION=ap-south-1 && TF_IN_AUTOMATION=1 terraform apply -no-color -auto-approve infra-recovery.tfplan"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}
